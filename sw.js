@@ -1,5 +1,5 @@
 // 중국어 나도 한마디: 오프라인 사용을 위한 서비스 워커
-const CACHE = "hanmadi-v1";
+const CACHE = "hanmadi-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
