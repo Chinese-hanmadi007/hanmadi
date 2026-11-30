@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B7A64">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나도 한마디">
+<title>중국어 나도 한마디</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style id="appstyle">
+/* 한 세계로 고정한 라이트 테마: 옥색 잉크 + 말풍선 노랑 + 도장 빨강. 구조: 중국 노선도를 따라 역마다 한마디를 익히고 여권에 도장을 모은다. */
+:root{
+  color-scheme:light;
+  --paper:#EDF5F1; --card:#FFFFFF; --ink:#10332D; --soft:#55716A; --line:#C4DBD2;
+  --jade:#0B7A64; --jade-d:#075848; --bubble:#FFD338; --seal:#D92F26; --good:#118A52; --bad:#C92A2A;
+  --display:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --zh:"Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --py:"Noto Sans","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-text-size-adjust:100%;padding-bottom:84px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:balance}
+h2{font-size:26px} h3{font-size:19px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;min-height:48px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 4px 0 #04201b;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #04201b}
+.btn.jade{background:var(--jade);box-shadow:0 4px 0 var(--jade-d)}
+.btn.line{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.line:active{transform:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn svg,.ico svg{width:20px;height:20px;flex:none}
+.ico{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;flex:none}
+.ico.sm{width:36px;height:36px}.ico.sm svg{width:17px;height:17px}
+
+/* 병음 + 간체자 묶음 */
+.say{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:flex-end}
+.w{display:inline-flex;flex-direction:column;align-items:center}
+.p{font:500 .62em/1.3 var(--py);color:var(--jade-d);white-space:nowrap}
+.h{font:700 1em/1.3 var(--zh);white-space:nowrap}
+.big{font-size:clamp(34px,8vw,54px);justify-content:center;gap:8px 12px}
+.big .p{font-size:.42em;font-weight:700;margin-bottom:4px}
+.c{display:inline-block;width:1.22em;height:1.22em;line-height:1.2em;text-align:center;font-weight:900;margin-right:-1px;background:
+ linear-gradient(rgba(217,47,38,.28),rgba(217,47,38,.28)) center/100% 1px no-repeat,
+ linear-gradient(rgba(217,47,38,.28),rgba(217,47,38,.28)) center/1px 100% no-repeat,#fff;
+ border:1.5px solid rgba(217,47,38,.65)}
+.boss{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px}
+.bossface{position:relative;flex:none;width:68px;height:68px;border-radius:16px;background:var(--seal);color:#fff;display:flex;align-items:center;justify-content:center;font:900 40px/1 var(--zh);box-shadow:0 4px 0 #8f1c16}
+.bossface.big{width:110px;height:110px;font-size:66px;filter:grayscale(.6)}
+.bossface.hit{animation:hit .4s}
+@keyframes hit{20%{transform:translateX(-8px) rotate(-8deg);background:#fff;color:var(--seal)}60%{transform:translateX(6px) rotate(5deg)}}
+.dmg{position:absolute;top:-6px;right:-10px;font:400 22px/1 var(--display);color:var(--ink);background:var(--bubble);border-radius:8px;padding:2px 6px;animation:up .9s forwards}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}
+.hpbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 3px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--seal),#F06A3C);transition:width .4s}
+.hearts{color:var(--seal);font-size:20px;letter-spacing:2px;white-space:nowrap}.hearts s{color:var(--line);text-decoration:none}
+.h.blank{display:inline-block;min-width:1.6em;border-bottom:3px solid var(--seal);text-align:right}
+.options.blankopts{display:grid;grid-template-columns:1fr 1fr}.options.blankopts .opt{justify-content:center;font-size:24px}
+body.ouch #stage{animation:shake .3s}
+.linkbtn{color:var(--jade-d);text-decoration:underline;font-weight:700;font-size:14px;padding:4px 2px;min-height:32px}
+.btn.rec{background:var(--seal);box-shadow:0 4px 0 #8f1c16;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.75}}
+label.btn{cursor:pointer}
+.punc{font-weight:700;padding-left:1px}
+
+/* 상단 */
+header{display:flex;align-items:center;gap:14px;padding:14px 0}
+.logo{font-family:var(--display);font-size:20px;margin-right:auto;white-space:nowrap}
+.pill{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.lv{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--jade);transition:width .3s}
+.lv .bar{width:90px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--ink);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;max-width:150px;color:#BFD6CF;padding:9px 2px 8px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav b{font:900 20px/1.2 var(--zh)}
+nav button[aria-current="page"]{color:var(--bubble)}
+
+/* 첫 화면 */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:center;padding:12px 0 34px}
+.hero h1{font-size:clamp(42px,7.4vw,76px);line-height:1.04;letter-spacing:-.01em}
+.hero .sub{margin:14px 0 20px;max-width:30em}
+.bubble{position:relative;background:var(--bubble);border-radius:26px;padding:22px 22px 18px;box-shadow:8px 8px 0 var(--ink)}
+.bubble:after{content:"";position:absolute;left:44px;bottom:-30px;border-width:32px 34px 0 0;border-style:solid;border-color:var(--bubble) transparent transparent;filter:drop-shadow(8px 8px 0 var(--ink))}
+.bubble .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:12px}
+.bubble .ko{text-align:center;font-weight:700;font-size:18px;margin-top:10px}
+.bubble .say.big{font-size:clamp(34px,5.4vw,50px)}
+.section{padding:12px 0 26px}
+.section>h2{margin-bottom:14px}
+
+/* 노선도 */
+.route{display:grid;grid-template-columns:repeat(3,1fr);row-gap:20px}
+.station{position:relative;padding:34px 14px 0 0;text-align:left;display:block;width:100%}
+.station:before{content:"";position:absolute;top:13px;left:0;right:0;height:6px;background:var(--jade)}
+.station.lock:before{background:var(--line)}
+.dot{position:absolute;top:0;left:0;width:32px;height:32px;border-radius:50%;background:#fff;border:5px solid var(--jade);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.lock .dot{border-color:var(--line);color:var(--soft)}
+.done .dot{background:var(--jade);color:#fff}
+.city{font-size:34px;margin-bottom:2px}
+.city .w{align-items:flex-start}
+.station .t{font-weight:700}
+.stars{color:#D29A00;letter-spacing:2px;font-size:16px;line-height:1.3}
+.stars s{color:var(--line);text-decoration:none}
+.station .btn{margin-top:8px;padding:8px 16px;min-height:42px;font-size:15px}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--card);border-radius:12px;padding:18px;border:2px solid var(--ink)}
+.mission{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.mission:last-child{border:0}
+.mission.ok{color:var(--good);font-weight:700}
+.game{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left}
+.game .glyph{font:900 44px/1 var(--zh);color:var(--seal)}
+.field{width:100%;min-width:0;padding:13px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:17px}
+.plist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pitem{background:var(--card);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:21px}
+.pitem .k{font:400 14px/1.4 var(--body);margin-top:2px}
+.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.sealbox{text-align:center;font-size:13px;line-height:1.4}
+.seal{width:76px;height:76px;margin:0 auto 6px;border:4px solid var(--seal);border-radius:12px;color:var(--seal);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-5deg)}
+.seal b{font:900 34px/1 var(--zh)}.seal span{font:700 12px/1.2 var(--py)}
+.off .seal{border-color:var(--line);color:#A9C3BA;transform:none}
+.off{color:var(--soft)}
+
+/* 수업 화면 */
+#stage{position:fixed;inset:0;background:var(--paper);z-index:30;overflow-y:auto;padding-bottom:30px}
+.hud{position:sticky;top:0;background:var(--paper);z-index:3;padding:10px 0 8px}
+.hud .row{flex-wrap:nowrap;justify-content:space-between}
+.steps{display:flex;gap:4px;margin-top:8px}
+.steps span{flex:1;font-size:12px;font-weight:700;text-align:center;color:var(--soft);border-top:5px solid var(--line);padding-top:3px;white-space:nowrap}
+.steps span.on{color:var(--ink);border-color:var(--bubble)}
+.steps span.past{border-color:var(--jade)}
+.score{white-space:nowrap;flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.combo{color:var(--seal);font-weight:700}
+.playbox{max-width:680px;margin:8px auto 0;display:flex;flex-direction:column;gap:14px}
+.ask{font-family:var(--display);font-size:24px;line-height:1.25}
+.card{background:var(--card);border-radius:14px;padding:22px 16px;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.card .ko{font-size:20px;font-weight:700}
+.tip{background:#FFF4C2;border-radius:10px;padding:10px 14px;font-size:14.5px}
+.fb{border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px}
+.fb.y{background:#D9F2E5;color:#0B6339}.fb.n{background:#FBE1E0;color:#A11F1F}
+.fb .say{font-size:19px;margin-top:4px;font-weight:400}
+.timer{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--seal)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;background:var(--card);border-radius:10px;border:2px solid var(--ink);padding:10px 12px;min-height:66px;text-align:left;font-size:20px;display:flex;align-items:center}
+.opt.ko-opt{font-size:15.5px;font-weight:700}
+.opt.sel{background:var(--bubble)}
+.opt.ok{background:#D9F2E5;border-color:var(--good)}
+.opt.gone{opacity:.28;pointer-events:none;border-style:dashed}
+.opt.no{background:#FBE1E0;border-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.slot{min-height:90px;background:#fff;border:2px dashed var(--soft);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:center}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:66px}
+.tile{background:var(--bubble);border-radius:9px;padding:6px 12px;font-size:23px;box-shadow:0 3px 0 var(--ink);min-height:58px}
+.chat{display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:22px}
+.msg .k{font:400 14px/1.4 var(--body);margin-top:4px}
+.msg.npc{background:var(--card);border:2px solid var(--ink);border-bottom-left-radius:2px;align-self:flex-start}
+.msg.me{background:var(--bubble);border-bottom-right-radius:2px;align-self:flex-end}
+.who{font-size:13px;font-weight:700;color:var(--soft)}
+.options{display:flex;flex-direction:column;gap:9px}
+.tones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tone{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 2px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center}
+.tone svg{width:52px;height:40px;stroke:var(--seal);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tone.ok{background:#D9F2E5}.tone.no{background:#FBE1E0}
+.syl{font:700 60px/1.1 var(--py)}
+.letters{font:700 24px/1.3 var(--py);letter-spacing:1px;word-break:break-all}
+.letters em{font-style:normal;color:var(--good)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.result{text-align:center;align-items:center;display:flex;flex-direction:column;gap:12px;padding-top:72px}
+.bigstars{font-size:44px;color:#E0A800;letter-spacing:6px;line-height:1}
+.bigstars s{color:var(--line);text-decoration:none}
+.stamp{width:128px;height:128px;border:7px solid var(--seal);border-radius:18px;color:var(--seal);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-7deg);animation:thump .5s cubic-bezier(.2,1.4,.5,1) both}
+.stamp b{font:900 62px/1 var(--zh)}.stamp span{font:700 17px/1.2 var(--py)}
+@keyframes thump{from{transform:rotate(14deg) scale(2.4);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:1}}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:9px;font-weight:700;z-index:60;font-size:15px;max-width:92vw;text-align:center}
+#dialog{position:fixed;inset:0;background:rgba(16,51,45,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+#dialog .panel{max-width:380px;width:100%}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;gap:24px}
+  .route{grid-template-columns:1fr;row-gap:0}
+  .station{padding:0 0 22px 46px}
+  .station:before{top:0;bottom:0;left:13px;right:auto;width:6px;height:auto}
+  .station:last-child:before{bottom:calc(100% - 20px)}
+  .split,.plist{grid-template-columns:1fr}
+  .lv .bar{width:54px}
+  .logo{font-size:17px}
+  .opt{font-size:18px;padding:8px}
+  .opt.ko-opt{font-size:14px}
+  .msg{font-size:20px}
+}
+@media (max-width:440px){#streak{display:none}}
+@media (max-width:400px){.steps span{font-size:11px}.tile{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">나도 한마디</div>
+    <div class="pill" id="streak" title="연속 학습 일수"></div>
+    <div class="lv" id="level"></div>
+    <button class="ico sm" id="soundBtn" type="button" aria-label="효과음 켜기 또는 끄기"></button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav id="nav" aria-label="주요 메뉴"></nav>
+<div id="stage" hidden></div>
+<div id="toast" hidden></div>
+<div id="dialog" hidden></div>
+
+<script type="application/json" id="tc">null</script>
+<script id="app">
+/* ===== 학습 데이터 =====
+   표기: "간체자:병음" 낱말을 공백으로 구분. 不·一은 실제 발음되는 변조 성조로 표기. */
+const BASE_UNITS=[{"city":"仁川","cpy":"Rénchuān","cko":"인천","t":"중국어의 발음과 교실 표현","ck":"중국어의 발음","seal":["音","yīn"],"tip":"중국어는 한 음절에 네 가지 성조가 있어요. 미니게임의 성조 번개와 소리 구별로 귀부터 깨워 보세요. 一遍의 一는 4성 앞이라 2성 yí로 읽어요.","ph":[["上课！:Shàngkè!","수업 시작!"],["老师:Lǎoshī 好！:hǎo!","선생님, 안녕하세요!"],["同学们:Tóngxuémen 好！:hǎo!","여러분, 안녕하세요!"],["请:Qǐng 看:kàn 黑板。:hēibǎn.","칠판을 보세요."],["请:Qǐng 跟:gēn 我:wǒ 读。:dú.","저를 따라 읽으세요."],["懂:Dǒng 了:le 吗？:ma?","이해했나요?"],["懂:Dǒng 了。:le.","이해했어요."],["请:Qǐng 再:zài 说:shuō 一遍。:yí biàn.","다시 한번 말씀해 주세요."]],"build":[["请:Qǐng 看:kàn 黑板。:hēibǎn.","칠판을 보세요."],["请:Qǐng 跟:gēn 我:wǒ 读。:dú.","저를 따라 읽으세요."],["懂:Dǒng 了:le 吗？:ma?","이해했나요?"],["请:Qǐng 再:zài 说:shuō 一遍。:yí biàn.","다시 한번 말씀해 주세요."]],"npc":"중국어 선생님","talk":[{"n":["同学们:Tóngxuémen 好！:hǎo!","여러분, 안녕하세요!"],"q":"선생님께 인사하세요.","o":[1,6,4]},{"n":["你们:Nǐmen 懂:dǒng 了:le 吗？:ma?","여러분, 이해했나요?"],"q":"이해했다고 답하세요.","o":[6,3,0]},{"n":["懂:Dǒng 了:le 吗？:ma?","이해했나요?"],"q":"못 들었어요. 다시 말씀해 달라고 하세요.","o":[7,6,1]}]},{"city":"青岛","cpy":"Qīngdǎo","cko":"칭다오","t":"인사하기","ck":"1과 Nǐ hǎo!","seal":["好","hǎo"],"tip":"제3성이 연속되면 앞의 제3성을 제2성으로 발음해요. 성조 표기는 그대로예요(nǐ hǎo). 不(bù) 뒤에 제4성이 오면 제2성으로 발음하고 표기도 바꿔요(bú kèqi).","ph":[["你:Nǐ 好！:hǎo!","안녕!"],["你们:Nǐmen 好！:hǎo!","너희들 안녕!"],["再见！:Zàijiàn!","잘 가!"],["明天:Míngtiān 见！:jiàn!","내일 보자!"],["谢谢！:Xièxie!","고마워!"],["不客气！:Bú kèqi!","천만에!"],["对不起！:Duìbuqǐ!","미안해!"],["没关系！:Méi guānxi!","괜찮아!"],["您:Nín 好！:hǎo!","안녕하세요! (높임)"],["大家:Dàjiā 好！:hǎo!","여러분 안녕하세요!"],["谢谢:Xièxie 老师！:lǎoshī!","선생님, 감사합니다!"],["不好意思！:Bù hǎoyìsi!","실례합니다! 미안합니다!"]],"build":[["你们:Nǐmen 好！:hǎo!","너희들 안녕!"],["明天:Míngtiān 见！:jiàn!","내일 보자!"],["谢谢:Xièxie 老师！:lǎoshī!","선생님, 감사합니다!"],["大家:Dàjiā 好！:hǎo!","여러분 안녕하세요!"]],"npc":"친구 왕리리","talk":[{"n":["你:Nǐ 好！:hǎo!","안녕!"],"q":"친구에게 인사하세요.","o":[0,2,7]},{"n":["谢谢！:Xièxie!","고마워!"],"q":"천만에라고 답하세요.","o":[5,6,4]},{"n":["对不起！:Duìbuqǐ!","미안해!"],"q":"괜찮다고 답하세요.","o":[7,5,2]}]},{"city":"南京","cpy":"Nánjīng","cko":"난징","t":"국적과 이름 말하기","ck":"2과 Nǐ shì nǎ guó rén?","seal":["人","rén"],"tip":"‘A는 B이다’는 是(shì), ‘A는 B가 아니다’는 不是(bú shì)예요. 谁(shéi)는 ‘누구’라는 뜻이에요. 성과 이름의 병음 첫 글자는 대문자로 써요(Zhāng Wěi).","ph":[["你:Nǐ 是:shì 中国人:Zhōngguórén 吗？:ma?","너는 중국인이니?"],["我:Wǒ 不:bú 是:shì 中国人。:Zhōngguórén.","나는 중국인이 아니야."],["你:Nǐ 是:shì 哪国人？:nǎ guó rén?","너는 어느 나라 사람이니?"],["我:Wǒ 是:shì 韩国人。:Hánguórén.","나는 한국인이야."],["他:Tā 是:shì 谁？:shéi?","그는 누구니?"],["他:Tā 是:shì 我:wǒ 朋友。:péngyou.","그는 내 친구야."],["你:Nǐ 叫:jiào 什么:shénme 名字？:míngzi?","너는 이름이 뭐니?"],["我:Wǒ 叫:jiào 张伟。:Zhāng Wěi.","내 이름은 장웨이야."],["我:Wǒ 是:shì 美国人。:Měiguórén.","나는 미국인이야."],["我:Wǒ 是:shì 日本人。:Rìběnrén.","나는 일본인이야."],["他:Tā 是:shì 我:wǒ 老师。:lǎoshī.","그는 우리 선생님이셔."],["他:Tā 是:shì 我:wǒ 同学。:tóngxué.","그는 내 학교 친구야."]],"build":[["你:Nǐ 是:shì 哪国人？:nǎ guó rén?","너는 어느 나라 사람이니?"],["我:Wǒ 不:bú 是:shì 中国人。:Zhōngguórén.","나는 중국인이 아니야."],["他:Tā 是:shì 我:wǒ 朋友。:péngyou.","그는 내 친구야."],["你:Nǐ 叫:jiào 什么:shénme 名字？:míngzi?","너는 이름이 뭐니?"]],"npc":"친구 장웨이","talk":[{"n":["你:Nǐ 是:shì 中国人:Zhōngguórén 吗？:ma?","너는 중국인이니?"],"q":"중국인이 아니라고 답하세요.","o":[1,3,5]},{"n":["你:Nǐ 是:shì 哪国人？:nǎ guó rén?","너는 어느 나라 사람이니?"],"q":"한국인이라고 답하세요.","o":[3,8,7]},{"n":["他:Tā 是:shì 谁？:shéi?","그는 누구니?"],"q":"내 친구라고 답하세요.","o":[5,7,3]}]},{"city":"杭州","cpy":"Hángzhōu","cko":"항저우","t":"수업과 학교생활","ck":"","seal":["学","xué"],"tip":"한국어는 ‘목적어+동사’지만 중국어는 ‘동사+목적어’ 순서예요. 有汉语课(중국어 수업이 있다)처럼 동사가 먼저 와요. 수업 끝을 알리는 말은 下课(xiàkè)예요.","ph":[["我们:Wǒmen 下课:xiàkè 吧。:ba.","우리 수업 마칩시다."],["今天:Jīntiān 有:yǒu 什么:shénme 课？:kè?","오늘 무슨 수업 있어?"],["今天:Jīntiān 有:yǒu 汉语:Hànyǔ 课。:kè.","오늘 중국어 수업이 있어."],["你:Nǐ 喜欢:xǐhuan 什么:shénme 课？:kè?","너는 무슨 과목을 좋아해?"],["我:Wǒ 喜欢:xǐhuan 汉语:Hànyǔ 课。:kè.","나는 중국어 수업을 좋아해."],["汉语:Hànyǔ 难:nán 吗？:ma?","중국어 어려워?"],["不太:Bú tài 难，:nán, 很:hěn 有意思。:yǒu yìsi.","별로 안 어렵고 아주 재미있어."],["明天:Míngtiān 见！:jiàn!","내일 보자!"]],"build":[["我们:Wǒmen 下课:xiàkè 吧。:ba.","우리 수업 마칩시다."],["今天:Jīntiān 有:yǒu 汉语:Hànyǔ 课。:kè.","오늘 중국어 수업이 있어."],["你:Nǐ 喜欢:xǐhuan 什么:shénme 课？:kè?","너는 무슨 과목을 좋아해?"],["汉语:Hànyǔ 难:nán 吗？:ma?","중국어 어려워?"]],"npc":"같은 반 친구","talk":[{"n":["今天:Jīntiān 有:yǒu 什么:shénme 课？:kè?","오늘 무슨 수업 있어?"],"q":"중국어 수업이 있다고 답하세요.","o":[2,4,0]},{"n":["汉语:Hànyǔ 难:nán 吗？:ma?","중국어 어려워?"],"q":"별로 안 어렵고 재미있다고 답하세요.","o":[6,7,3]},{"n":["老师，:Lǎoshī, 时间:shíjiān 到:dào 了。:le.","선생님, 시간이 다 됐어요."],"q":"선생님이 되어 수업을 마치자고 말하세요.","o":[0,1,5]}]},{"city":"上海","cpy":"Shànghǎi","cko":"상하이","t":"시간 묻고 답하기","ck":"","seal":["时","shí"],"tip":"2시는 二点이 아니라 两点(liǎng diǎn)이라고 해요. 시간 표현은 동사 앞에 놓아요. 我九点上课처럼요.","ph":[["现在:Xiànzài 几:jǐ 点？:diǎn?","지금 몇 시야?"],["现在:Xiànzài 八:bā 点。:diǎn.","지금 8시야."],["现在:Xiànzài 两点:liǎng diǎn 半。:bàn.","지금 2시 반이야."],["你:Nǐ 几:jǐ 点:diǎn 上课？:shàngkè?","너는 몇 시에 수업해?"],["我:Wǒ 九:jiǔ 点:diǎn 上课。:shàngkè.","나는 9시에 수업해."],["今天:Jīntiān 星期:xīngqī 几？:jǐ?","오늘 무슨 요일이야?"],["今天:Jīntiān 星期三。:xīngqīsān.","오늘은 수요일이야."],["快:Kuài 迟到:chídào 了！:le!","곧 지각하겠어!"]],"build":[["现在:Xiànzài 几:jǐ 点？:diǎn?","지금 몇 시야?"],["我:Wǒ 九:jiǔ 点:diǎn 上课。:shàngkè.","나는 9시에 수업해."],["今天:Jīntiān 星期:xīngqī 几？:jǐ?","오늘 무슨 요일이야?"],["现在:Xiànzài 两点:liǎng diǎn 半。:bàn.","지금 2시 반이야."]],"npc":"친구 샤오위","talk":[{"n":["现在:Xiànzài 几:jǐ 点？:diǎn?","지금 몇 시야?"],"q":"8시라고 답하세요.","o":[1,2,6]},{"n":["你:Nǐ 几:jǐ 点:diǎn 上课？:shàngkè?","너는 몇 시에 수업해?"],"q":"9시에 수업한다고 답하세요.","o":[4,1,7]},{"n":["今天:Jīntiān 星期:xīngqī 几？:jǐ?","오늘 무슨 요일이야?"],"q":"수요일이라고 답하세요.","o":[6,4,5]}]},{"city":"成都","cpy":"Chéngdū","cko":"청두","t":"취미 말하기","ck":"5과 Nǐ xǐhuan zuò shénme?","seal":["唱","chàng"],"tip":"‘A는 B를 좋아한다’는 喜欢(xǐhuan), 부정은 不喜欢이에요. 会(huì)는 ‘~할 줄 안다’, 부정은 不会(bú huì)예요. 一起(yìqǐ)의 一는 제3성 앞이라 제4성으로 읽어요.","ph":[["你:Nǐ 喜欢:xǐhuan 做:zuò 什么？:shénme?","너는 뭐 하는 걸 좋아해?"],["我:Wǒ 喜欢:xǐhuan 拍:pāi 视频。:shìpín.","나는 동영상 찍는 걸 좋아해."],["你:Nǐ 将来:jiānglái 想:xiǎng 当:dāng 什么？:shénme?","너는 장래에 뭐가 되고 싶어?"],["我:Wǒ 想:xiǎng 当:dāng 网红。:wǎng-hóng.","나는 인터넷 유명인이 되고 싶어."],["你:Nǐ 会:huì 打:dǎ 乒乓球:pīngpāngqiú 吗？:ma?","너 탁구 칠 줄 알아?"],["当然:Dāngrán 会。:huì.","당연히 칠 줄 알지."],["我们:Wǒmen 一起:yìqǐ 打，:dǎ, 好:hǎo 吗？:ma?","우리 같이 치자, 어때?"],["好，:Hǎo, 没:méi 问题。:wèntí.","좋아, 문제없어."],["我:Wǒ 喜欢:xǐhuan 唱歌。:chànggē.","나는 노래 부르는 걸 좋아해."],["我:Wǒ 想:xiǎng 当:dāng 医生。:yīshēng.","나는 의사가 되고 싶어."],["我:Wǒ 会:huì 踢:tī 足球。:zúqiú.","나는 축구를 할 줄 알아."],["我们:Wǒmen 一起:yìqǐ 看，:kàn, 好:hǎo 吗？:ma?","우리 같이 보자, 어때?"]],"build":[["你:Nǐ 喜欢:xǐhuan 做:zuò 什么？:shénme?","너는 뭐 하는 걸 좋아해?"],["我:Wǒ 喜欢:xǐhuan 拍:pāi 视频。:shìpín.","나는 동영상 찍는 걸 좋아해."],["我:Wǒ 想:xiǎng 当:dāng 网红。:wǎng-hóng.","나는 인터넷 유명인이 되고 싶어."],["你:Nǐ 会:huì 打:dǎ 乒乓球:pīngpāngqiú 吗？:ma?","너 탁구 칠 줄 알아?"]],"npc":"친구 이민호","talk":[{"n":["你:Nǐ 喜欢:xǐhuan 做:zuò 什么？:shénme?","너는 뭐 하는 걸 좋아해?"],"q":"동영상 찍기를 좋아한다고 답하세요.","o":[1,3,5]},{"n":["你:Nǐ 将来:jiānglái 想:xiǎng 当:dāng 什么？:shénme?","너는 장래에 뭐가 되고 싶어?"],"q":"인터넷 유명인이 되고 싶다고 답하세요.","o":[3,1,7]},{"n":["我们:Wǒmen 一起:yìqǐ 打，:dǎ, 好:hǎo 吗？:ma?","우리 같이 치자, 어때?"],"q":"좋다고, 문제없다고 답하세요.","o":[7,5,3]}]},{"city":"哈尔滨","cpy":"Hā'ěrbīn","cko":"하얼빈","t":"날씨 말하기","ck":"","seal":["气","qì"],"tip":"하얼빈은 겨울 얼음 축제로 유명할 만큼 추운 도시예요. 怎么样(zěnmeyàng)은 ‘어때?’라고 물을 때 두루 쓰여요.","ph":[["今天:Jīntiān 天气:tiānqì 怎么样？:zěnmeyàng?","오늘 날씨 어때?"],["今天:Jīntiān 很:hěn 冷。:lěng.","오늘은 아주 추워."],["今天:Jīntiān 很:hěn 热。:rè.","오늘은 아주 더워."],["今天:Jīntiān 天气:tiānqì 很:hěn 好。:hǎo.","오늘 날씨가 아주 좋아."],["明天:Míngtiān 下雨:xià yǔ 吗？:ma?","내일 비 와?"],["明天:Míngtiān 下雪。:xià xuě.","내일은 눈이 와."],["明天:Míngtiān 不:bú 下雨。:xià yǔ.","내일은 비가 안 와."],["多:Duō 穿:chuān 点儿:diǎnr 衣服。:yīfu.","옷 좀 더 입어."]],"build":[["今天:Jīntiān 天气:tiānqì 怎么样？:zěnmeyàng?","오늘 날씨 어때?"],["今天:Jīntiān 很:hěn 冷。:lěng.","오늘은 아주 추워."],["明天:Míngtiān 下雨:xià yǔ 吗？:ma?","내일 비 와?"],["明天:Míngtiān 不:bú 下雨。:xià yǔ.","내일은 비가 안 와."]],"npc":"현지 친구","talk":[{"n":["今天:Jīntiān 天气:tiānqì 怎么样？:zěnmeyàng?","오늘 날씨 어때?"],"q":"아주 춥다고 답하세요.","o":[1,2,7]},{"n":["明天:Míngtiān 下雨:xià yǔ 吗？:ma?","내일 비 와?"],"q":"비는 안 온다고 답하세요.","o":[6,5,3]},{"n":["今天:Jīntiān 很:hěn 冷。:lěng.","오늘은 아주 추워."],"q":"옷을 더 입으라고 말해 주세요.","o":[7,2,4]}]},{"city":"北京","cpy":"Běijīng","cko":"베이징","t":"길 묻고 답하기","ck":"","seal":["路","lù"],"tip":"天安门(Tiān'ānmén)은 베이징 중심에 있어요. ‘~에 어떻게 가요?’는 장소 뒤에 怎么走(zěnme zǒu)만 붙이면 돼요. 一直(yìzhí)의 一는 2성 앞이라 4성이에요.","ph":[["请问，:Qǐngwèn, 天安门:Tiān'ānmén 怎么:zěnme 走？:zǒu?","실례합니다, 톈안먼에 어떻게 가요?"],["一直:Yìzhí 往:wǎng 前:qián 走。:zǒu.","앞으로 쭉 가세요."],["往:Wǎng 左:zuǒ 拐。:guǎi.","왼쪽으로 도세요."],["往:Wǎng 右:yòu 拐。:guǎi.","오른쪽으로 도세요."],["坐:Zuò 地铁:dìtiě 去:qù 吧。:ba.","지하철 타고 가요."],["离:Lí 这儿:zhèr 远:yuǎn 吗？:ma?","여기서 멀어요?"],["不:Bù 远，:yuǎn, 很:hěn 近。:jìn.","안 멀어요, 아주 가까워요."],["洗手间:Xǐshǒujiān 在:zài 哪儿？:nǎr?","화장실이 어디예요?"]],"build":[["天安门:Tiān'ānmén 怎么:zěnme 走？:zǒu?","톈안먼에 어떻게 가요?"],["一直:Yìzhí 往:wǎng 前:qián 走。:zǒu.","앞으로 쭉 가세요."],["离:Lí 这儿:zhèr 远:yuǎn 吗？:ma?","여기서 멀어요?"],["坐:Zuò 地铁:dìtiě 去:qù 吧。:ba.","지하철 타고 가요."]],"npc":"지나가던 시민","talk":[{"n":["你:Nǐ 去:qù 哪儿？:nǎr?","어디 가요?"],"q":"톈안먼에 어떻게 가는지 물어보세요.","o":[0,7,4]},{"n":["一直:Yìzhí 往:wǎng 前:qián 走，:zǒu, 然后:ránhòu 往:wǎng 左:zuǒ 拐。:guǎi.","앞으로 쭉 간 다음 왼쪽으로 도세요."],"q":"여기서 먼지 물어보세요.","o":[5,6,2]},{"n":["离:Lí 这儿:zhèr 很:hěn 远。:yuǎn.","여기서 아주 멀어요."],"q":"그럼 지하철을 타고 가자고 말하세요.","o":[4,2,6]}]},{"city":"广州","cpy":"Guǎngzhōu","cko":"광저우","t":"물건 사기","ck":"8과 Duōshao qián?","seal":["买","mǎi"],"tip":"세 자리 숫자의 백의 자리가 1이면 一百(yìbǎi)처럼 一를 붙여요. 450은 四百五(十), 405는 四百零五예요. 一는 제1·2·3성 앞에서 제4성, 제4성 앞에서 제2성으로 발음해요.","ph":[["你:Nǐ 干:gàn 什么:shénme 呢？:ne?","너 뭐 하고 있어?"],["我:Wǒ 上网:shàngwǎng 买:mǎi 东西。:dōngxi.","나 인터넷으로 물건 사고 있어."],["你:Nǐ 要:yào 买:mǎi 什么？:shénme?","뭐 사려고?"],["我:Wǒ 要:yào 买:mǎi 一双:yì shuāng 鞋。:xié.","신발 한 켤레 사려고."],["这个:Zhège 书包:shūbāo 多少:duōshao 钱？:qián?","이 책가방 얼마예요?"],["五百:Wǔbǎi 块。:kuài.","500위안이에요."],["能:Néng 便宜:piányi 点儿:diǎnr 吗？:ma?","좀 싸게 해 주실 수 있어요?"],["那:Nà 四百:sìbǎi 五，:wǔ, 你:nǐ 扫:sǎo 一下:yíxià 吧。:ba.","그럼 450위안이요, 스캔해 주세요."],["我:Wǒ 上网:shàngwǎng 听:tīng 音乐。:yīnyuè.","나 인터넷으로 음악 듣고 있어."],["我:Wǒ 要:yào 买:mǎi 一本:yì běn 书。:shū.","책 한 권 사려고."],["多少:Duōshao 钱？:qián?","얼마예요?"],["你:Nǐ 尝:cháng 一下:yíxià 吧。:ba.","한번 맛보세요."]],"build":[["你:Nǐ 干:gàn 什么:shénme 呢？:ne?","너 뭐 하고 있어?"],["我:Wǒ 要:yào 买:mǎi 一双:yì shuāng 鞋。:xié.","신발 한 켤레 사려고."],["这个:Zhège 书包:shūbāo 多少:duōshao 钱？:qián?","이 책가방 얼마예요?"],["能:Néng 便宜:piányi 点儿:diǎnr 吗？:ma?","좀 싸게 해 주실 수 있어요?"]],"npc":"가게 점원","talk":[{"n":["你:Nǐ 干:gàn 什么:shénme 呢？:ne?","너 뭐 하고 있어?"],"q":"인터넷으로 물건을 사고 있다고 답하세요.","o":[1,3,5]},{"n":["你:Nǐ 要:yào 买:mǎi 什么？:shénme?","뭐 사려고?"],"q":"신발 한 켤레를 사려고 한다고 답하세요.","o":[3,1,7]},{"n":["五百:Wǔbǎi 块。:kuài.","500위안이에요."],"q":"좀 싸게 해 줄 수 있는지 물어보세요.","o":[6,5,0]}]},{"city":"西安","cpy":"Xī'ān","cko":"시안","t":"가족 말하기","ck":"3과 Nǐ yǒu mèimei ma?","seal":["家","jiā"],"tip":"있다는 有(yǒu), 없다는 没有(méiyǒu)예요. 나이는 ‘숫자+岁(suì)’로 말해요. 可爱(kě'ài)의 ' 표시는 앞 음절과 구분하기 위한 격음 부호예요.","ph":[["这:Zhè 是:shì 我:wǒ 妹妹。:mèimei.","이 애는 내 여동생이야."],["她:Tā 很:hěn 可爱！:kě'ài!","정말 귀엽다!"],["你:Nǐ 有:yǒu 妹妹:mèimei 吗？:ma?","너는 여동생이 있니?"],["我:Wǒ 没有:méiyǒu 妹妹。:mèimei.","나는 여동생이 없어."],["你:Nǐ 今年:jīnnián 多:duō 大？:dà?","너는 올해 몇 살이니?"],["我:Wǒ 十五:shíwǔ 岁。:suì.","저는 열다섯 살이에요."],["你:Nǐ 上:shàng 几:jǐ 年级？:niánjí?","너는 몇 학년이니?"],["初中:Chūzhōng 三:sān 年级。:niánjí.","중학교 3학년이에요."],["这:Zhè 是:shì 我:wǒ 爸爸。:bàba.","이분은 우리 아빠야."],["这:Zhè 是:shì 我:wǒ 妈妈。:māma.","이분은 우리 엄마야."],["你:Nǐ 有:yǒu 手机:shǒujī 吗？:ma?","너는 휴대 전화가 있니?"],["没有。:Méiyǒu.","없어."]],"build":[["这:Zhè 是:shì 我:wǒ 妹妹。:mèimei.","이 애는 내 여동생이야."],["你:Nǐ 有:yǒu 妹妹:mèimei 吗？:ma?","너는 여동생이 있니?"],["我:Wǒ 没有:méiyǒu 妹妹。:mèimei.","나는 여동생이 없어."],["你:Nǐ 上:shàng 几:jǐ 年级？:niánjí?","너는 몇 학년이니?"]],"npc":"친구 김미나","talk":[{"n":["这:Zhè 是:shì 我:wǒ 妹妹。:mèimei.","이 애는 내 여동생이야."],"q":"정말 귀엽다고 말하세요.","o":[1,3,5]},{"n":["你:Nǐ 有:yǒu 妹妹:mèimei 吗？:ma?","너는 여동생이 있니?"],"q":"여동생이 없다고 답하세요.","o":[3,1,7]},{"n":["你:Nǐ 今年:jīnnián 多:duō 大？:dà?","너는 올해 몇 살이니?"],"q":"열다섯 살이라고 답하세요.","o":[5,7,3]}]},{"city":"重庆","cpy":"Chóngqìng","cko":"충칭","t":"식사와 음식 말하기","ck":"6과 Nǐ chī fàn le ma?","seal":["吃","chī"],"tip":"了(le)는 동작이 끝났음을 나타내고, 부정은 没(有)예요. 过(guo)는 ‘~한 적 있다’는 경험을 나타내요. 不过(búguò)는 ‘그러나’라는 뜻이에요.","ph":[["你:Nǐ 吃饭:chī fàn 了:le 吗？:ma?","너 밥 먹었어?"],["还:Hái 没:méi 吃，:chī, 我们:wǒmen 叫:jiào 外卖:wàimài 吧。:ba.","아직 안 먹었어, 우리 배달 시키자."],["你:Nǐ 想:xiǎng 吃:chī 什么？:shénme?","뭐 먹고 싶어?"],["我:Wǒ 想:xiǎng 吃:chī 锅包肉。:guōbāoròu.","나는 꿔바오러우 먹고 싶어."],["你:Nǐ 吃过:chīguo 麻辣烫:málàtàng 吗？:ma?","너 마라탕 먹어 봤어?"],["我:Wǒ 吃过。:chīguo.","먹어 봤어."],["味道:Wèidao 怎么样？:zěnmeyàng?","맛이 어때?"],["有点儿:Yǒudiǎnr 辣，:là, 不过:búguò 很:hěn 好吃。:hǎochī.","조금 맵지만 아주 맛있어."],["你:Nǐ 到:dào 学校:xuéxiào 了:le 吗？:ma?","너 학교에 도착했어?"],["我:Wǒ 想:xiǎng 吃:chī 火锅。:huǒguō.","나는 훠궈 먹고 싶어."],["你:Nǐ 去过:qùguo 中国:Zhōngguó 吗？:ma?","너 중국에 가 봤어?"],["有点儿:Yǒudiǎnr 甜。:tián.","조금 달아."]],"build":[["你:Nǐ 吃饭:chī fàn 了:le 吗？:ma?","너 밥 먹었어?"],["我:Wǒ 想:xiǎng 吃:chī 锅包肉。:guōbāoròu.","나는 꿔바오러우 먹고 싶어."],["你:Nǐ 吃过:chīguo 麻辣烫:málàtàng 吗？:ma?","너 마라탕 먹어 봤어?"],["味道:Wèidao 怎么样？:zěnmeyàng?","맛이 어때?"]],"npc":"친구 이민호","talk":[{"n":["你:Nǐ 吃饭:chī fàn 了:le 吗？:ma?","너 밥 먹었어?"],"q":"아직 안 먹었으니 배달 시키자고 말하세요.","o":[1,5,7]},{"n":["你:Nǐ 想:xiǎng 吃:chī 什么？:shénme?","뭐 먹고 싶어?"],"q":"꿔바오러우가 먹고 싶다고 답하세요.","o":[3,5,1]},{"n":["味道:Wèidao 怎么样？:zěnmeyàng?","맛이 어때?"],"q":"조금 맵지만 맛있다고 답하세요.","o":[7,5,3]}]},{"city":"苏州","cpy":"Sūzhōu","cko":"쑤저우","t":"날짜와 나이 말하기","ck":"4과 Jīntiān jǐ yuè jǐ hào?","seal":["日","rì"],"npc":"친구 왕리리","tip":"요일은 星期(xīngqī) 뒤에 숫자를 붙이고, 일요일은 星期天 또는 星期日예요. 시간은 ‘숫자+点(diǎn)+숫자+分(fēn)’으로 말하고, 2시는 两点(liǎng diǎn)이에요.","ph":[["今天:Jīntiān 几月:jǐ yuè 几号？:jǐ hào?","오늘은 몇 월 며칠이야?"],["今天:Jīntiān 七月:qī yuè 九号。:jiǔ hào.","오늘은 7월 9일이야."],["星期:Xīngqī 几？:jǐ?","무슨 요일이야?"],["星期三。:Xīngqīsān.","수요일이야."],["现在:Xiànzài 几:jǐ 点？:diǎn?","지금 몇 시야?"],["三点:Sān diǎn 十分。:shí fēn.","3시 10분이야."],["你:Nǐ 几:jǐ 点:diǎn 回家？:huí jiā?","너는 몇 시에 집에 가?"],["我:Wǒ 四点半:sì diǎn bàn 回家。:huí jiā.","나는 4시 반에 집에 가."],["今天:Jīntiān 十月:shí yuè 一号。:yī hào.","오늘은 10월 1일이야."],["今天:Jīntiān 星期:xīngqī 几？:jǐ?","오늘은 무슨 요일이야?"],["两点:Liǎng diǎn 二十分。:èrshí fēn.","2시 20분이야."],["我:Wǒ 七点:qī diǎn 十分:shí fēn 起床。:qǐchuáng.","나는 7시 10분에 일어나."]],"build":[["今天:Jīntiān 几月:jǐ yuè 几号？:jǐ hào?","오늘은 몇 월 며칠이야?"],["现在:Xiànzài 几:jǐ 点？:diǎn?","지금 몇 시야?"],["你:Nǐ 几:jǐ 点:diǎn 回家？:huí jiā?","너는 몇 시에 집에 가?"],["我:Wǒ 四点半:sì diǎn bàn 回家。:huí jiā.","나는 4시 반에 집에 가."]],"talk":[{"n":["今天:Jīntiān 几月:jǐ yuè 几号？:jǐ hào?","오늘은 몇 월 며칠이야?"],"q":"7월 9일이라고 답하세요.","o":[1,8,3]},{"n":["星期:Xīngqī 几？:jǐ?","무슨 요일이야?"],"q":"수요일이라고 답하세요.","o":[3,1,5]},{"n":["你:Nǐ 几:jǐ 点:diǎn 回家？:huí jiā?","너는 몇 시에 집에 가?"],"q":"4시 반에 집에 간다고 답하세요.","o":[7,5,1]}]},{"city":"天津","cpy":"Tiānjīn","cko":"톈진","t":"가는 곳 말하기","ck":"7과 Nǐ qù nǎr?","seal":["去","qù"],"npc":"친구 장웨이","tip":"교통수단은 ‘坐(zuò)+교통수단+去’로 말해요. 말이나 자전거처럼 두 다리를 벌리고 올라타는 경우에는 骑(qí)를 써요. 방향은 ‘往(wǎng)+방향+동사’예요.","ph":[["你:Nǐ 去:qù 哪儿？:nǎr?","너 어디 가?"],["我:Wǒ 去:qù 电影院。:diànyǐngyuàn.","나 영화관에 가."],["怎么:Zěnme 去？:qù?","어떻게 가?"],["坐:Zuò 地铁:dìtiě 去。:qù.","지하철 타고 가."],["请问，:Qǐngwèn, 洗手间:xǐshǒujiān 在:zài 哪儿？:nǎr?","말씀 좀 여쭐게요, 화장실이 어디에 있어요?"],["在:Zài 电梯:diàntī 旁边。:pángbiān.","엘리베이터 옆에 있어요."],["怎么:Zěnme 走？:zǒu?","어떻게 가요?"],["一直:Yìzhí 往:wǎng 前:qián 走。:zǒu.","앞으로 쭉 가세요."],["我:Wǒ 去:qù 图书馆。:túshūguǎn.","나 도서관에 가."],["骑:Qí 自行车:zìxíngchē 去。:qù.","자전거 타고 가."],["在:Zài 学校:xuéxiào 前边。:qiánbian.","학교 앞에 있어요."],["往:Wǎng 左:zuǒ 拐。:guǎi.","왼쪽으로 도세요."]],"build":[["你:Nǐ 去:qù 哪儿？:nǎr?","너 어디 가?"],["坐:Zuò 地铁:dìtiě 去。:qù.","지하철 타고 가."],["洗手间:Xǐshǒujiān 在:zài 哪儿？:nǎr?","화장실이 어디에 있어요?"],["一直:Yìzhí 往:wǎng 前:qián 走。:zǒu.","앞으로 쭉 가세요."]],"talk":[{"n":["你:Nǐ 去:qù 哪儿？:nǎr?","너 어디 가?"],"q":"영화관에 간다고 답하세요.","o":[1,3,5]},{"n":["怎么:Zěnme 去？:qù?","어떻게 가?"],"q":"지하철 타고 간다고 답하세요.","o":[3,1,7]},{"n":["洗手间:Xǐshǒujiān 在:zài 电梯:diàntī 旁边。:pángbiān.","화장실은 엘리베이터 옆에 있어요."],"q":"어떻게 가는지 물어보세요.","o":[6,2,0]}]},{"city":"香港","cpy":"Xiānggǎng","cko":"홍콩","t":"전체 복습","ck":"배움 정리","seal":["通","tōng"],"npc":"중국 친구","tip":"1과부터 8과까지의 핵심 문장을 한 번에 복습하는 종점이에요. 모르는 표현은 표현집에서 다시 찾아보세요.","ph":[["你:Nǐ 好！:hǎo!","안녕!"],["我:Wǒ 是:shì 韩国人。:Hánguórén.","나는 한국인이야."],["你:Nǐ 有:yǒu 妹妹:mèimei 吗？:ma?","너 여동생 있어?"],["今天:Jīntiān 几月:jǐ yuè 几号？:jǐ hào?","오늘 몇 월 며칠이야?"],["你:Nǐ 喜欢:xǐhuan 做:zuò 什么？:shénme?","너는 뭐 하는 걸 좋아해?"],["你:Nǐ 吃饭:chī fàn 了:le 吗？:ma?","너 밥 먹었어?"],["你:Nǐ 去:qù 哪儿？:nǎr?","너 어디 가?"],["这个:Zhège 书包:shūbāo 多少:duōshao 钱？:qián?","이 책가방 얼마예요?"]],"build":[["我:Wǒ 是:shì 韩国人。:Hánguórén.","나는 한국인이야."],["你:Nǐ 有:yǒu 妹妹:mèimei 吗？:ma?","너 여동생 있어?"],["今天:Jīntiān 几月:jǐ yuè 几号？:jǐ hào?","오늘 몇 월 며칠이야?"],["这个:Zhège 书包:shūbāo 多少:duōshao 钱？:qián?","이 책가방 얼마예요?"]],"talk":[{"n":["你:Nǐ 好！:hǎo!","안녕!"],"q":"인사하세요.","o":[0,1,6]},{"n":["你:Nǐ 是:shì 哪国人？:nǎ guó rén?","어느 나라 사람이야?"],"q":"한국인이라고 답하세요.","o":[1,0,7]},{"n":["你:Nǐ 要:yào 买:mǎi 什么？:shénme?","뭐 사려고?"],"q":"이 책가방이 얼마인지 물어보세요.","o":[7,6,5]}]}];
+const PRESETS={
+ cj22:{name:"천재 2022(최재영)",order:[0,1,2,9,11,5,10,12,8,13]},
+ topic:{name:"공통 주제 순서",order:[0,1,2,9,11,3,4,5,6,10,7,12,8,13]},
+ ss15:{name:"시사 2015(심형철)",order:[0,1,2,9,11,5,7,8,10]}
+};
+const SOUNDS=[
+[["四","sì","4, 넷"],["是","shì","~이다"]],[["三","sān","3, 셋"],["山","shān","산"]],[["早","zǎo","이르다"],["找","zhǎo","찾다"]],[["字","zì","글자"],["志","zhì","뜻, 의지"]],
+[["七","qī","7, 일곱"],["吃","chī","먹다"]],[["西","xī","서쪽"],["诗","shī","시"]],[["鸡","jī","닭"],["知","zhī","알다"]],[["爸","bà","아빠"],["怕","pà","두려워하다"]],
+[["包","bāo","가방"],["抛","pāo","던지다"]],[["哥","gē","형, 오빠"],["科","kē","과목, 분과"]],[["女","nǚ","여자"],["努","nǔ","애쓰다"]],[["绿","lǜ","초록색"],["路","lù","길"]],
+[["鱼","yú","물고기"],["移","yí","옮기다"]],[["二","èr","2, 둘"],["饿","è","배고프다"]],[["肉","ròu","고기"],["漏","lòu","새다"]],[["日","rì","해, 날"],["力","lì","힘"]]
+];
+const TONES=[
+[["妈","mā","엄마"],["麻","má","저리다"],["马","mǎ","말"],["骂","mà","꾸짖다"]],
+[["八","bā","8, 여덟"],["拔","bá","뽑다"],["把","bǎ","쥐다"],["爸","bà","아빠"]],
+[["诗","shī","시"],["十","shí","10, 열"],["史","shǐ","역사"],["是","shì","~이다"]],
+[["汤","tāng","국, 탕"],["糖","táng","사탕"],["躺","tǎng","눕다"],["烫","tàng","뜨겁다"]],
+[["温","wēn","따뜻하다"],["文","wén","글"],["稳","wěn","안정되다"],["问","wèn","묻다"]],
+[["衣","yī","옷"],["姨","yí","이모"],["椅","yǐ","의자"],["亿","yì","억"]],
+[["屋","wū","집, 방"],["无","wú","없다"],["五","wǔ","5, 다섯"],["雾","wù","안개"]],
+[["翻","fān","뒤집다"],["烦","fán","귀찮다"],["反","fǎn","반대의"],["饭","fàn","밥"]],
+[["书","shū","책"],["熟","shú","익다"],["鼠","shǔ","쥐"],["树","shù","나무"]]
+];
+const BADGES=[
+["first","起","qǐ","첫 도착","역 하나를 완주해요",s=>Object.keys(s.stars).length>=1],
+["star3","星","xīng","완벽한 역","한 역에서 별 3개를 받아요",s=>Object.values(s.stars).some(v=>v>=3)],
+["all","全","quán","전 노선 완주","본 노선의 역을 모두 완주해요",s=>CT.order.every(i=>s.stars[i]>0)],
+["tone","声","shēng","성조 귀","성조 번개에서 15개 맞혀요",s=>s.toneBest>=15],
+["type","打","dǎ","병음 타자왕","병음 타자에서 10문장 입력해요",s=>s.typeBest>=10],
+["combo","连","lián","연속 콤보","연속 10번 맞혀요",s=>s.maxCombo>=10],
+["fix","改","gǎi","오답 해결사","오답 5개를 다시 맞혀요",s=>s.fixed>=5],
+["days","天","tiān","3일 연속","3일 연속 학습해요",s=>s.streak>=3]
+];
+const TITLES=["첫걸음 여행자","인사 새내기","말문 트인 여행자","야시장 흥정꾼","노선도 달인","한마디 고수","중국어 탐험대장","나도 현지인"];
+const STEP_NAMES=["배우기","짝맞추기","문장조립","대화","보스 대결"];
+
+/* ===== 도구 ===== */
+const $=(s,r=document)=>r.querySelector(s);
+const MIC='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>';
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const MUTE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.6 3 2.7 2.7 1.4-1.4-2.7-2.7 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4z" transform="translate(0 1)"/></svg>';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const toks=s=>s.split(" ").reduce((out,part)=>{ if(part.includes(":")) out.push(part); else out[out.length-1]+=" "+part; return out},[]);
+const pair=t=>{const i=t.indexOf(":");return [t.slice(0,i),t.slice(i+1)]};
+const zh=s=>toks(s).map(t=>pair(t)[0]).join("");
+const py=s=>toks(s).map(t=>pair(t)[1]).join(" ");
+const stripP=s=>s.replace(/[\uFF0C\u3002\uFF01\uFF1F\u3001,!?]/g,"");
+const plainPy=s=>s.replace(/[,.!?]/g,"");
+const typed=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ü/g,"u").replace(/v/g,"u").replace(/[^a-z]/g,"");
+function say(s,cls=""){return `<span class="say ${cls}">`+toks(s).map(t=>{const[h,p]=pair(t);return `<span class="w"><span class="p">${p}</span><span class="h" lang="zh-CN">${h}</span></span>`}).join("")+`</span>`}
+function sayBig(s){return `<span class="say big">`+toks(s).map(t=>{const[h,p]=pair(t);const cs=[...h].map(c=>/[\uFF0C\u3002\uFF01\uFF1F\u3001,!?]/.test(c)?`<span class="punc">${c}</span>`:`<span class="c">${c}</span>`).join("");return `<span class="w"><span class="p">${p}</span><span class="h" lang="zh-CN">${cs}</span></span>`}).join("")+`</span>`}
+const starHtml=n=>"★".repeat(n)+`<s>${"★".repeat(3-n)}</s>`;
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const allPh=()=>routeAll().flatMap(i=>UNITS[i].ph);
+
+/* ===== 저장 ===== */
+const KEY="nadohanmadi-v3";
+const CKEY=KEY+"-content";
+function pwHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;const t='hanmadi|'+str;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16)+(h1>>>0).toString(16)}
+const DEFAULT_PW="2029995959c968db";
+const CK22=BASE_UNITS.map(u=>u.ck||"");
+const BUILD_REV=1795397762715;
+function defaultContent(){return{rev:BUILD_REV,book:PRESETS.cj22.name,preset:"cj22",pw:DEFAULT_PW,order:[...PRESETS.cj22.order],hidden:[],units:JSON.parse(JSON.stringify(BASE_UNITS))}}
+function validContent(c){return !!(c&&Array.isArray(c.units)&&c.units.length&&Array.isArray(c.order)&&c.order.length&&c.units.every(u=>u.ph&&u.ph.length>=5&&u.build&&u.build.length&&u.talk&&u.talk.length===3))}
+function loadContent(){let base=defaultContent();try{const em=JSON.parse(document.getElementById("tc").textContent);if(validContent(em))base=em}catch(e){}
+ try{const d=JSON.parse(localStorage.getItem(CKEY));if(validContent(d)&&d.rev>base.rev)return d}catch(e){}return base}
+let CT=loadContent();let UNITS=CT.units;
+function saveContent(){CT.rev=Date.now();try{localStorage.setItem(CKEY,JSON.stringify(CT))}catch(e){}UNITS=CT.units}
+const fresh=()=>({xp:0,stars:{},wrong:{},maxCombo:0,fixed:0,toneBest:0,typeBest:0,badges:[],streak:0,last:"",day:"",daily:{xp:0,combo:0,arcade:0,done:[]},sfx:true,soundBest:0,duel:{},duelUnit:-1});
+let S=fresh();
+function load(seed){try{const raw=localStorage.getItem(KEY);if(raw)S={...fresh(),...JSON.parse(raw)};else if(seed&&seed.xp!=null)S={...fresh(),...seed}}catch(e){if(seed&&seed.xp!=null)S={...fresh(),...seed}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function touchDay(){const t=today();if(S.day!==t){S.day=t;S.daily={xp:0,combo:0,arcade:0,done:[]}}}
+function markStudy(){touchDay();const t=today();if(S.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;S.streak=S.last===ys?S.streak+1:1;S.last=t}
+
+/* ===== 앱 설치 ===== */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+let installEvt=null;
+if(!IN_CLAUDE&&"serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(typeof tab!=="undefined"&&tab==="home"&&$("#stage").hidden)renderView()});
+window.addEventListener("appinstalled",()=>{installEvt=null;toast("앱을 설치했어요. 홈 화면에서 열어 보세요")});
+function installPanel(){if(IN_CLAUDE||STANDALONE||!/^https?:/.test(location.protocol))return "";
+ if(installEvt)return `<div class="panel row" style="justify-content:space-between"><div><h3>앱으로 설치하기</h3><p class="muted">홈 화면에 아이콘이 생기고, 인터넷이 없어도 열려요.</p></div><button type="button" class="btn jade" id="inst">설치하기</button></div>`;
+ if(IS_IOS)return `<div class="panel"><h3>앱으로 설치하기</h3><p class="muted">사파리 아래쪽의 공유 버튼을 누르고 ‘홈 화면에 추가’를 고르세요.${IN_APP?" 지금은 앱 안의 브라우저라서 먼저 사파리로 열어야 해요.":""}</p></div>`;
+ return `<div class="panel"><h3>앱으로 설치하기</h3><p class="muted">크롬 오른쪽 위 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 누르세요.${IN_APP?" 지금은 앱 안의 브라우저라서 먼저 크롬으로 열어야 해요.":""}</p></div>`}
+document.addEventListener("click",async e=>{if(e.target.closest&&e.target.closest("#inst")&&installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(x){}installEvt=null;renderView()}});
+
+/* ===== 소리 ===== */
+/* ===== 소리 ===== */
+const NATIVE={};
+const UA=navigator.userAgent||"";
+const IN_APP=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|\bLine\/|everytimeApp|BAND\/|DaumApps|SamsungBrowser\/.*CrossApp/i.test(UA);
+const IS_IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const IS_AND=/Android/i.test(UA);
+let zhVoice=null,slow=false,failCount=0,helpShown=false,curAudio=null,keepU=null;
+function initVoices(){if(!("speechSynthesis" in window))return;const v=speechSynthesis.getVoices();if(!v.length)return;const zh=v.filter(x=>/^(zh|cmn)/i.test(x.lang)&&!/HK|yue|TW/i.test(x.lang));zhVoice=zh.find(x=>/zh[-_]CN/i.test(x.lang)&&/google|xiaoxiao|tingting|yunxi|natural/i.test(x.name))||zh.find(x=>/zh[-_]CN|cmn/i.test(x.lang))||zh[0]||v.find(x=>/^zh/i.test(x.lang))||null}
+if("speechSynthesis" in window){initVoices();speechSynthesis.onvoiceschanged=initVoices}
+const hasNative=t=>!!(NATIVE[t]||NATIVE[t.replace(/[，。！？、]/g,"")]);
+const canSpeak=()=>"speechSynthesis" in window||Object.keys(NATIVE).length>0;
+function stopSound(){try{speechSynthesis.cancel()}catch(e){}if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}}
+function soundFailed(){failCount++;if(!helpShown){helpShown=true;showSoundHelp()}else toast("소리가 나지 않으면 아래 ‘소리가 안 나요’를 눌러 보세요")}
+function speak(text,rate,onend){const src=NATIVE[text]||NATIVE[text.replace(/[，。！？、]/g,"")];
+ if(src){stopSound();const a=new Audio(src);a.playbackRate=rate&&rate<.7?.75:1;curAudio=a;a.onended=()=>{if(curAudio===a)curAudio=null;onend&&onend()};a.play().catch(()=>soundFailed());return}
+ if(!("speechSynthesis" in window)){soundFailed();return}
+ const u=new SpeechSynthesisUtterance(text);u.lang="zh-CN";if(zhVoice)u.voice=zhVoice;u.rate=rate||(slow?.6:.85);keepU=u;let started=false;
+ u.onstart=()=>{started=true;failCount=0};u.onend=()=>{if(keepU===u)keepU=null;onend&&onend()};
+ u.onerror=e=>{if(!/interrupted|canceled/.test(e.error||"")&&!started)soundFailed()};
+ const go=()=>{try{speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){soundFailed()}};
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,80)}else go();
+ setTimeout(()=>{if(!started&&keepU===u&&!speechSynthesis.speaking)soundFailed()},3500)}
+function soundTips(){const t=[];
+ if(IN_APP)t.push("<strong>카카오톡·네이버 같은 앱 안에서 열었어요.</strong> 오른쪽 위 메뉴(⋮ 또는 공유 버튼)에서 ‘다른 브라우저로 열기’를 눌러 "+(IS_IOS?"사파리":"크롬")+"로 열어 주세요. 앱 안의 브라우저에서는 소리가 나지 않는 경우가 많아요.");
+ if(IS_IOS)t.push("아이폰·아이패드: 옆면의 무음 스위치를 끄고 음량을 올리세요. 그래도 안 나면 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 중국어에서 음성을 내려받으세요.");
+ else if(IS_AND)t.push("안드로이드: 크롬에서 열어 주세요. 그래도 안 나면 설정에서 ‘텍스트 음성 변환’(TTS)을 검색해 기본 엔진을 ‘Google 음성 인식 및 음성 합성’으로 바꾸고, 언어에서 중국어 음성 데이터를 설치하세요.");
+ else t.push("컴퓨터: 크롬이나 엣지에서 열어 주세요. 윈도우는 설정 → 시간 및 언어 → 음성 → 음성 추가에서 ‘중국어(간체, 중국)’를 추가하면 돼요.");
+ t.push("크롬북·학교 태블릿은 관리 설정 때문에 음성이 막혀 있을 수 있어요. 이럴 때는 선생님께 알려 주세요.");return t}
+function showSoundHelp(){const d=$("#dialog");d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" style="max-width:460px;max-height:86vh;overflow:auto"><h3 style="margin-bottom:10px">원어민 소리가 안 나요</h3><ol style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px;font-size:15px">${soundTips().map(x=>`<li>${x}</li>`).join("")}</ol><div class="row"><button type="button" class="btn jade" id="sTest">소리 다시 시험하기</button><button type="button" class="btn line" id="sClose">닫기</button></div></div>`;d.hidden=false;
+ $("#sClose").onclick=()=>d.hidden=true;$("#sTest").onclick=()=>{initVoices();speak("你好！我们一起学汉语吧。")};$("#sClose").focus()}
+const helpLink=()=>`<button type="button" class="linkbtn" data-help>소리가 안 나요</button>`;
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-help]"))showSoundHelp()});
+
+const TONE_MARK={"ā":1,"á":2,"ǎ":3,"à":4,"ē":1,"é":2,"ě":3,"è":4,"ī":1,"í":2,"ǐ":3,"ì":4,"ō":1,"ó":2,"ǒ":3,"ò":4,"ū":1,"ú":2,"ǔ":3,"ù":4,"ǖ":1,"ǘ":2,"ǚ":3,"ǜ":4};
+let ac=null;
+function beep(kind){if(!S.sfx)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes={ok:[660,880],no:[220,170],win:[523,659,784,1047]}[kind];notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=kind==="no"?"sawtooth":"triangle";g.gain.setValueAtTime(.09,ac.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.09+.14);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.09);o.stop(ac.currentTime+i*.09+.15)})}catch(e){}}
+
+/* ===== 공통 진행 ===== */
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+function ask(msg,yes,onYes){const d=$("#dialog");d.innerHTML=`<div class="panel" role="dialog" aria-modal="true"><p style="font-weight:700;margin-bottom:14px">${msg}</p><div class="row"><button type="button" class="btn" id="dy">${yes}</button><button type="button" class="btn line" id="dn">계속 있기</button></div></div>`;d.hidden=false;$("#dn").onclick=()=>d.hidden=true;$("#dy").onclick=()=>{d.hidden=true;onYes()};$("#dy").focus()}
+function levelOf(xp){let lv=1,need=100,rest=xp;while(rest>=need){rest-=need;lv++;need+=50}return{lv,rest,need}}
+function addXP(n){touchDay();markStudy();const b=levelOf(S.xp).lv;S.xp+=n;S.daily.xp+=n;if(levelOf(S.xp).lv>b){beep("win");toast(`레벨 ${levelOf(S.xp).lv} 달성! ${title()}`)}checkAll();save();renderTop()}
+const title=()=>TITLES[Math.min(levelOf(S.xp).lv-1,TITLES.length-1)];
+const MISSIONS=[["xp","오늘 150 XP 모으기",s=>s.daily.xp>=150],["combo","연속 5번 맞히기",s=>s.daily.combo>=5],["arcade","미니게임 1판 하기",s=>s.daily.arcade>=1]];
+function checkAll(){for(const[id,name,f]of MISSIONS){if(f(S)&&!S.daily.done.includes(id)){S.daily.done.push(id);S.xp+=30;toast(`오늘의 미션 완료: ${name} (+30 XP)`)}}
+ for(const b of BADGES){if(!S.badges.includes(b[0])&&b[5](S)){S.badges.push(b[0]);setTimeout(()=>{beep("win");toast(`새 도장 획득: ${b[3]}`)},900)}}}
+function noteCombo(c){touchDay();S.maxCombo=Math.max(S.maxCombo,c);S.daily.combo=Math.max(S.daily.combo,c)}
+function renderTop(){touchDay();const l=levelOf(S.xp);$("#level").innerHTML=`Lv.${l.lv} · ${S.xp}점<span class="bar"><i style="width:${l.rest/l.need*100}%"></i></span>`;$("#streak").innerHTML=`${S.streak}일 연속`;$("#soundBtn").innerHTML=S.sfx?SPK:MUTE;$("#soundBtn").setAttribute("aria-pressed",S.sfx)}
+
+/* ===== 화면 전환 ===== */
+const TABS=[["home","行","노선"],["duel","赛","단원 도전"],["games","玩","미니게임"],["review","改","오답노트"],["words","词","표현집"],["passport","章","여권"]];
+let tab="home";
+function go(t){tab=t;renderNav();renderView();window.scrollTo(0,0)}
+function renderNav(){$("#nav").innerHTML=TABS.map(([id,c,n])=>`<button type="button" data-tab="${id}" ${tab===id?'aria-current="page"':""}><b lang="zh-CN">${c}</b>${n}</button>`).join("");$("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.tab))}
+const extras=()=>UNITS.map((u,i)=>i).filter(i=>!CT.order.includes(i)&&!CT.hidden.includes(i));
+const routeAll=()=>[...CT.order,...extras()];
+const unlocked=()=>true;
+const nextUnit=()=>{for(const id of CT.order)if(!S.stars[id])return unlocked(id)?id:CT.order[0];return CT.order[0]};
+function stationHtml(id,n){const u=UNITS[id],op=unlocked(id),st=S.stars[id]||0;return `<div class="station ${op?"":"lock"} ${st?"done":""}"><span class="dot">${n}</span><div class="city">${say(`${u.city}:${u.cpy}`)}</div><div class="t">${u.cko} · ${u.t}</div>${u.ck?`<div class="muted">${u.ck}</div>`:""}<div class="stars" aria-label="별 ${st}개">${starHtml(st)}</div><button type="button" class="btn ${st?"line":"jade"}" data-u="${id}">${st?"다시 하기":"시작"}</button></div>`}
+function renderView(){({home:vHome,duel:vDuel,games:vGames,review:vReview,words:vWords,passport:vPassport})[tab]()}
+
+function vHome(){const all=allPh();const d=new Date();const idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length;const tp=all[idx];const nu=nextUnit();
+ $("#view").innerHTML=`<section class="hero">
+  <div><h1>중국어,<br>나도 한마디</h1><p class="sub">인천에서 출발해 중국 곳곳의 역을 지나며, 생활 중국어 표현을 듣고 조립하고 소리 내어 말해요. 역을 완주하면 여권에 도장을 찍어 줘요.</p>
+  <div class="row"><button type="button" class="btn jade" id="cont">${UNITS[nu].cko}역 ${S.stars[nu]?"다시 하기":"시작하기"}</button><button type="button" class="btn line" id="duelGo">단원 도전하기</button></div></div>
+  <div class="bubble"><div class="top"><span>오늘의 한마디</span><button type="button" class="ico sm" id="tpPlay" aria-label="오늘의 한마디 듣기">${SPK}</button></div>${sayBig(tp[0])}<p class="ko">${tp[1]}</p></div>
+ </section>
+ <section class="section"><div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h2>중국 한마디 노선도</h2><p class="muted">${CT.book} · 어느 역이든 바로 시작할 수 있어요</p></div></div><div class="route">${CT.order.map((id,p)=>stationHtml(id,CT.order[0]===0?p:p+1)).join("")}</div>${extras().length?`<h3 style="margin:24px 0 12px">보너스 노선</h3><div class="route">${extras().map(id=>stationHtml(id,"+")).join("")}</div>`:""}</section>
+ ${installPanel()?`<section class="section">${installPanel()}</section>`:""}
+ <section class="section split"><div class="panel"><h3 style="margin-bottom:8px">오늘의 미션</h3>${MISSIONS.map(([id,n,f])=>`<div class="mission ${f(S)?"ok":""}"><span>${n}</span><span>${f(S)?"완료":"+30 XP"}</span></div>`).join("")}</div>
+ <div class="panel"><h3 style="margin-bottom:6px">${title()}</h3><p class="muted">지금까지 ${S.xp} XP · 도장 ${S.badges.length+Object.keys(S.stars).length}개 · 오답노트 ${Object.keys(S.wrong).length}개</p>${IN_APP?`<p class="tip" style="margin-top:8px">앱 안의 브라우저에서 열었어요. 소리와 녹음이 잘 되도록 ${IS_IOS?"사파리":"크롬"}로 열어 주세요. ${helpLink()}</p>`:`<p style="margin-top:8px">${helpLink()}</p>`}</div></section>`;
+ $("#tpPlay").onclick=()=>speak(zh(tp[0]));$("#cont").onclick=()=>startLesson(nu);$("#duelGo").onclick=()=>go("duel");
+ document.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>startLesson(+b.dataset.u))}
+
+function vGames(){$("#view").innerHTML=`<section class="section"><h2>미니게임</h2><div class="split">
+ <div class="panel game"><span class="glyph" lang="zh-CN">声</span><h3>성조 번개</h3><p>45초 동안 소리를 듣고 1성부터 4성까지 골라요. 최고 기록 ${S.toneBest}개</p><button type="button" class="btn jade" id="g1">시작</button></div>
+ <div class="panel game"><span class="glyph" lang="zh-CN">打</span><h3>병음 타자</h3><p>60초 동안 중국 친구에게 메시지를 보내듯 병음을 입력해요. 최고 기록 ${S.typeBest}문장</p><button type="button" class="btn jade" id="g2">시작</button></div>
+ <div class="panel game"><span class="glyph" lang="zh-CN">音</span><h3>소리 구별</h3><p>헷갈리는 성모·운모 소리를 듣고 맞는 병음을 골라요(s/sh, q/ch, ü/u 등). 최고 기록 ${S.soundBest}개</p><button type="button" class="btn jade" id="g3">시작</button></div></div></section>`;
+ $("#g1").onclick=startTone;$("#g2").onclick=startType;$("#g3").onclick=startSound}
+
+function vReview(){const n=Object.keys(S.wrong).length;$("#view").innerHTML=`<section class="section"><h2>오답노트</h2>${n?`<p style="margin-bottom:12px">틀린 표현 ${n}개가 모여 있어요. 다시 맞히면 노트에서 지워져요.</p><button type="button" class="btn jade" id="rv">다시 풀기</button><div class="plist" style="margin-top:16px">${Object.entries(S.wrong).map(([t,k])=>pItem(t,k)).join("")}</div>`:`<p style="margin-bottom:12px">오답이 없어요. 역을 하나 완주하면서 실력을 확인해 보세요.</p><button type="button" class="btn jade" id="rvGo">노선도로 가기</button>`}</section>`;
+ if(n)$("#rv").onclick=startReview;else $("#rvGo").onclick=()=>go("home");bindPlay()}
+function pItem(t,k){return `<div class="pitem"><div>${say(t)}<div class="k">${k}</div></div><button type="button" class="ico sm" data-play="${zh(t)}" aria-label="듣기">${SPK}</button></div>`}
+function bindPlay(r=document){r.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>speak(b.dataset.play))}
+
+function vWords(){$("#view").innerHTML=`<section class="section"><h2>표현집</h2><input class="field" id="q" placeholder="한국어, 병음, 간체자로 찾기" aria-label="표현 찾기" autocomplete="off"><div id="wl" style="margin-top:14px"></div></section>`;
+ const draw=()=>{const q=$("#q").value.trim().toLowerCase();const tq=typed(q);let html="";routeAll().map(id=>UNITS[id]).forEach(u=>{const f=u.ph.filter(([t,k])=>!q||k.includes(q)||zh(t).includes(q)||(tq&&typed(py(t)).includes(tq)));if(f.length)html+=`<h3 style="margin:14px 0 8px">${u.cko} · ${u.t}</h3><div class="plist">${f.map(([t,k])=>pItem(t,k)).join("")}</div>`});$("#wl").innerHTML=html||`<p>찾는 표현이 없어요. 다른 낱말로 찾아보세요.</p>`;bindPlay($("#wl"))};
+ $("#q").oninput=draw;draw()}
+
+function vPassport(){$("#view").innerHTML=`<section class="section"><h2>나의 여권</h2><p class="muted" style="margin-bottom:12px">Lv.${levelOf(S.xp).lv} ${title()} · ${S.xp} XP</p>
+ <h3 style="margin-bottom:10px">도시 도장</h3><div class="seals">${routeAll().map(i=>{const u=UNITS[i];return `<div class="sealbox ${S.stars[i]?"":"off"}"><div class="seal"><span>${u.seal[1]}</span><b lang="zh-CN">${u.seal[0]}</b></div>${u.cko}<br>${S.stars[i]?starHtml(S.stars[i]):u.t}</div>`}).join("")}</div>
+ <h3 style="margin:22px 0 10px">도전 도장</h3><div class="seals">${BADGES.map(b=>`<div class="sealbox ${S.badges.includes(b[0])?"":"off"}"><div class="seal"><span>${b[2]}</span><b lang="zh-CN">${b[1]}</b></div><strong>${b[3]}</strong><br>${b[4]}</div>`).join("")}</div>
+ <h3 style="margin:26px 0 10px">설정</h3><div class="row"><button type="button" class="btn line" id="tm">교사 모드</button><button type="button" class="btn line" id="rs">기록 지우기</button></div><p class="muted" style="margin-top:8px">점수와 도장은 이 기기의 이 브라우저에만 저장돼요.</p></section>`;
+ $("#tm").onclick=teacherGate;
+ $("#rs").onclick=()=>ask("점수, 도장, 오답노트를 모두 지울까요? 되돌릴 수 없어요.","모두 지우기",()=>{S=fresh();save();renderTop();vPassport();toast("기록을 지웠어요")})}
+
+/* ===== 타이머 ===== */
+let TM=null;
+function clearT(){if(TM){clearInterval(TM);TM=null}}
+function timer(sec,el,onEnd,onTick){clearT();const end=Date.now()+sec*1000;const f=()=>{const left=end-Date.now();const r=Math.max(0,left/(sec*1000));if(el&&el.isConnected)el.style.width=r*100+"%";if(onTick)onTick(Math.ceil(left/1000),r);if(left<=0){clearT();onEnd()}};TM=setInterval(f,100);f();return()=>Math.max(0,(end-Date.now())/(sec*1000))}
+function openStage(){$("#stage").hidden=false;document.body.style.overflow="hidden";$("#stage").scrollTop=0}
+function closeStage(){clearT();document.onkeydown=null;try{speechSynthesis.cancel()}catch(e){}$("#stage").hidden=true;document.body.style.overflow="";renderView()}
+function exitAsk(){ask("지금 나가면 이번 판의 점수는 저장되지 않아요.","나가기",closeStage)}
+
+/* ===== 수업 ===== */
+let L=null;
+function startLesson(u){L={u,step:0,score:0,miss:0,combo:0,best:0};openStage();renderStep()}
+function hud(){const U=UNITS[L.u];return `<div class="hud"><div class="row"><button type="button" class="btn line" style="min-height:40px;padding:6px 12px" id="exit">나가기</button><strong>${U.cko} · ${U.t}</strong><span class="score"><span id="sc">${L.score}</span>점 <span class="combo" id="cb">${L.combo>1?L.combo+"콤보":""}</span></span></div><div class="steps">${STEP_NAMES.map((n,i)=>`<span class="${i===L.step?"on":i<L.step?"past":""}">${n}</span>`).join("")}</div></div>`}
+function shell(inner){$("#stage").innerHTML=`<div class="wrap">${hud()}<div class="playbox">${inner}</div></div>`;$("#exit").onclick=exitAsk;$("#stage").scrollTop=0}
+function refreshScore(){const a=$("#sc"),b=$("#cb");if(a)a.textContent=L.score;if(b)b.textContent=L.combo>1?L.combo+"콤보":""}
+function hit(base){L.combo++;L.best=Math.max(L.best,L.combo);noteCombo(L.combo);L.score+=base+Math.min(L.combo,5)*2;beep("ok");refreshScore()}
+function miss(item){L.combo=0;L.miss++;beep("no");if(item){S.wrong[item[0]]=item[1];save()}refreshScore()}
+function nextStep(){L.step++;[null,stepMatch,stepBuild,stepTalk,stepBoss][L.step]()}
+function renderStep(){stepLearn()}
+
+function stepLearn(){const U=UNITS[L.u];let i=0;let heard=0;
+ const draw=()=>{const[t,k]=U.ph[i];shell(`<p class="ask">소리를 듣고 따라 읽어 보세요</p><div class="card">${sayBig(t)}<p class="ko">${k}</p><div class="row"><button type="button" class="btn" id="pl">${SPK}듣기</button><button type="button" class="btn line" id="sl">천천히</button></div>${helpLink()}</div>${i===0?`<p class="tip">${U.tip}</p>`:""}<div class="row" style="justify-content:space-between"><button type="button" class="btn line" id="pv" ${i?"":"disabled"}>이전</button><span class="muted">${i+1} / ${U.ph.length}</span><button type="button" class="btn jade" id="nx">${i<U.ph.length-1?"다음 표현":"짝맞추기 시작"}</button></div>`);
+  $("#pl").onclick=()=>speak(zh(t));$("#sl").onclick=()=>speak(zh(t),.55);$("#pv").onclick=()=>{i--;draw()};$("#nx").onclick=()=>{if(i<U.ph.length-1){i++;L.score+=2;draw();speak(zh(U.ph[i][0]))}else{L.score+=2;nextStep()}}};
+ draw()}
+
+function stepMatch(){const U=UNITS[L.u];const set=shuffle(U.ph).slice(0,5);const left=shuffle(set),right=shuffle(set);let sel=null,done=0,failed=false;
+ shell(`<p class="ask">같은 뜻끼리 짝을 지어 보세요</p><div class="timer"><i id="tb"></i></div><div class="row" style="justify-content:space-between"><span class="muted">표현을 누른 뒤 뜻을 누르세요</span><strong id="tl"></strong></div><div class="mgrid"><div class="mcol">${left.map((p,i)=>`<button type="button" class="opt" data-l="${i}">${say(p[0])}</button>`).join("")}</div><div class="mcol">${right.map((p,i)=>`<button type="button" class="opt ko-opt" data-r="${i}">${p[1]}</button>`).join("")}</div></div>`);
+ const box=$("#stage");
+ box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{box.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.l;speak(zh(left[sel][0]))});
+ box.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(sel===null){toast("왼쪽 표현을 먼저 누르세요");return}const r=right[+b.dataset.r];const l=left[sel];const lb=box.querySelector(`[data-l="${sel}"]`);
+  if(r===l){hit(10);lb.classList.remove("sel");lb.classList.add("gone");b.classList.add("gone");sel=null;if(++done===5){clearT();setTimeout(nextStep,450)}}
+  else{miss(l);b.classList.add("no");setTimeout(()=>b.classList.remove("no"),400)}});
+ timer(50,$("#tb"),()=>{if(failed)return;failed=true;beep("no");L.combo=0;refreshScore();ask("시간이 끝났어요. 이번 짝맞추기를 다시 해 볼까요?","다시 도전",stepMatch);$("#dn").hidden=true},s=>{const e=$("#tl");if(e)e.textContent=Math.max(0,s)+"초"})}
+
+function stepBuild(){const U=UNITS[L.u];let qi=0;
+ const draw=()=>{const[t,k]=U.build[qi];const items=toks(t).map((x,n)=>{const[h,p]=pair(x);return{h:stripP(h),p:n?plainPy(p):plainPy(p).toLowerCase()}});let bank=shuffle(items.map((x,i)=>({...x,i})));if(bank.every((x,i)=>x.i===i)&&bank.length>1)bank.reverse();let line=[],tries=0;
+  shell(`<p class="ask">“${k}”<br>중국어 순서대로 낱말을 눌러 보세요</p><div class="slot" id="sl" aria-label="내가 만든 문장"></div><div class="bank" id="bk"></div><div id="fbk"></div><div class="row"><button type="button" class="btn jade" id="ck">확인</button><button type="button" class="btn line" id="cl">비우기</button></div><p class="muted">${qi+1} / ${U.build.length}</p>`);
+  const tile=(x,from)=>`<button type="button" class="tile" data-i="${x.i}" data-f="${from}"><span class="w"><span class="p">${x.p}</span><span class="h" lang="zh-CN">${x.h}</span></span></button>`;
+  const rd=()=>{$("#sl").innerHTML=line.length?line.map(x=>tile(x,"l")).join(""):`<span class="muted">여기에 문장이 만들어져요</span>`;$("#bk").innerHTML=bank.map(x=>tile(x,"b")).join("");$("#ck").disabled=bank.length>0;
+   document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.f==="b"){const x=bank.find(y=>y.i===i);bank=bank.filter(y=>y.i!==i);line.push(x);speak(x.h)}else{const x=line.find(y=>y.i===i);line=line.filter(y=>y.i!==i);bank.push(x)}rd()})};
+  rd();
+  $("#cl").onclick=()=>{bank=[...bank,...line];line=[];rd()};
+  $("#ck").onclick=()=>{const right=line.map(x=>x.h).join("")===items.map(x=>x.h).join("");const fb=$("#fbk");
+   const adv=()=>{qi++;qi<U.build.length?draw():nextStep()};
+   if(right){hit(tries?8:15);speak(zh(t));fb.innerHTML=`<div class="fb y">정답이에요!${say(t)}</div>`;lock(`<button type="button" class="btn jade" id="ad">다음</button>`,adv)}
+   else{tries++;miss([t,k]);if(tries>=2){fb.innerHTML=`<div class="fb n">정답을 확인하고 넘어가요.${say(t)}</div>`;speak(zh(t));lock(`<button type="button" class="btn jade" id="ad">다음</button>`,adv)}else fb.innerHTML=`<div class="fb n">순서가 달라요. 낱말을 다시 배열해 보세요.</div>`}};
+  function lock(html,fn){const ck=$("#ck");ck.parentElement.innerHTML=html;$("#ad").onclick=fn;$("#ad").focus();document.querySelectorAll(".tile").forEach(b=>b.onclick=null)}
+ };draw()}
+
+function stepTalk(){const U=UNITS[L.u];let ti=0;const log=[];
+ const opt=o=>typeof o==="number"?U.ph[o]:o;
+ const draw=()=>{const T=U.talk[ti];const answer=opt(T.o[0]);const opts=shuffle(T.o.map(opt));
+  shell(`<p class="ask">${U.npc}와 대화하기</p><div class="chat">${log.join("")}<div class="who">${U.npc}</div><div class="msg npc">${say(T.n[0])}<div class="k">${T.n[1]}</div></div></div><div class="timer"><i id="tb"></i></div><p style="font-weight:700">${T.q}</p><div class="options">${opts.map((p,i)=>`<button type="button" class="opt" data-o="${i}">${say(p[0])}</button>`).join("")}</div><div id="fbk"></div>`);
+  speak(zh(T.n[0]));let left;
+  const onEnd=()=>{miss(answer);$("#fbk").innerHTML=`<div class="fb n">시간이 끝났어요. 다시 골라 보세요.</div>`;left=timer(20,$("#tb"),onEnd)};
+  left=timer(20,$("#tb"),onEnd);
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const p=opts[+b.dataset.o];if(p===answer){clearT();hit(15+Math.round(left()*10));b.classList.add("ok");speak(zh(p[0]));log.push(`<div class="who">${U.npc}</div><div class="msg npc">${say(T.n[0])}</div><div class="msg me">${say(p[0])}<div class="k">${p[1]}</div></div>`);document.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);$("#fbk").innerHTML=`<div class="fb y">자연스러운 한마디예요!</div><button type="button" class="btn jade" id="ad" style="margin-top:10px;width:100%">${ti<2?"다음 대화":"말하기로 가기"}</button>`;$("#ad").onclick=()=>{ti++;ti<3?draw():nextStep()};$("#ad").focus()}
+   else{miss(answer);b.classList.add("no");b.disabled=true;$("#fbk").innerHTML=`<div class="fb n">이 말은 “${p[1]}”라는 뜻이에요. 다시 골라 보세요.</div>`}})};
+ draw()}
+
+function stepBoss(){const U=UNITS[L.u];const seen=new Set();const pool=[...U.ph,...U.build].filter(p=>{const z=zh(p[0]);if(seen.has(z))return false;seen.add(z);return true});
+ const allTok=routeAll().flatMap(i=>[...UNITS[i].ph,...UNITS[i].build]).flatMap(p=>toks(p[0]).map(x=>{const[h,py0]=pair(x);return{h:stripP(h),p:plainPy(py0).toLowerCase()}})).filter(x=>x.h);
+ const MAXHP=100,QSEC=15;let hp=MAXHP,hearts=3,combo=0,qn=0,busy=false,used=[];
+ const toneOf=p=>{for(const c of p)if(TONE_MARK[c])return TONE_MARK[c];return 0};
+ const freshItem=()=>{let c=pool.filter(p=>!used.includes(p));if(!c.length){used=[];c=pool}const it=pick(c);used.push(it);return it};
+ function makeQ(){const it=freshItem();const tk=toks(it[0]);const kinds=["ko","zh","blank","tone"];if(canSpeak())kinds.push("listen");let k=pick(kinds);
+  if(k==="blank"&&tk.length<3)k="ko";
+  const singles=tk.map((x,i)=>({i,h:stripP(pair(x)[0]),p:pair(x)[1]})).filter(x=>[...x.h].length===1&&toneOf(x.p)>0);if(k==="tone"&&!singles.length)k="zh";
+  const others=n=>shuffle(pool.filter(p=>p!==it&&p[1]!==it[1]&&zh(p[0])!==zh(it[0]))).slice(0,n);
+  if(k==="ko"||k==="listen"){const o=shuffle([it,...others(3)]);return{k,it,opts:o.map(p=>say(p[0])),ans:o.indexOf(it)}}
+  if(k==="zh"){const o=shuffle([it,...others(3)]);return{k,it,opts:o.map(p=>p[1]),ans:o.indexOf(it),ko:true}}
+  if(k==="blank"){const bi=1+Math.floor(Math.random()*(tk.length-1));const[bh,bp]=pair(tk[bi]);const right={h:stripP(bh),p:plainPy(bp).toLowerCase()};const ds=[];shuffle(allTok).forEach(x=>{if(ds.length<3&&x.h!==right.h&&!ds.some(d=>d.h===x.h))ds.push(x)});const o=shuffle([right,...ds]);
+   const shown=tk.map((x,i)=>{const[h,p]=pair(x);return i===bi?`<span class="w"><span class="p">?</span><span class="h blank">${/[，。！？]$/.test(h)?"&nbsp;&nbsp;"+h.slice(-1):"&nbsp;&nbsp;"}</span></span>`:`<span class="w"><span class="p">${p}</span><span class="h" lang="zh-CN">${h}</span></span>`}).join("");
+   return{k,it,shown,opts:o.map(x=>`<span class="w"><span class="p">${x.p}</span><span class="h" lang="zh-CN">${x.h}</span></span>`),ans:o.indexOf(right)}}
+  const s=pick(singles);return{k:"tone",it,s,ans:toneOf(s.p)-1,tone:true}}
+ const draw=()=>{busy=false;qn++;const Q=makeQ();
+  const head=`<div class="boss"><div class="bossface" id="bf"><span lang="zh-CN">${U.seal[0]}</span></div><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><strong>${U.npc}의 도전장</strong><span class="hearts" aria-label="남은 하트 ${hearts}개">${"♥".repeat(hearts)}<s>${"♥".repeat(Math.max(0,3-hearts))}</s></span></div><div class="hpbar"><i id="hpb" style="width:${hp/MAXHP*100}%"></i></div><div class="muted" style="font-size:13px">보스 체력 ${hp} / ${MAXHP}${combo>1?` · <span class="combo">${combo}콤보</span>`:""}</div></div></div>`;
+  const ask={ko:`<p class="muted">이 뜻의 중국어는?</p><p class="ko">${Q.it[1]}</p>`,zh:`<p class="muted">이 문장의 뜻은?</p><div style="font-size:30px">${say(Q.it[0])}</div>`,listen:`<p class="muted">들리는 문장은?</p><button type="button" class="btn" id="rp">${SPK}다시 듣기</button>`,blank:`<p class="muted">빈칸에 들어갈 낱말은?</p><span class="say" style="font-size:28px;justify-content:center">${Q.shown||""}</span><p class="ko" style="font-size:16px">${Q.it[1]}</p>`,tone:""}[Q.k];
+  const toneAsk=Q.k==="tone"?`<p class="muted">빨간 글자의 성조는?</p><span class="say" style="font-size:30px;justify-content:center">${toks(Q.it[0]).map((x,i)=>{const[h,p]=pair(x);return `<span class="w"><span class="p">${i===Q.s.i?typed(p)||p:p}</span><span class="h" lang="zh-CN"${i===Q.s.i?' style="color:var(--seal)"':""}>${h}</span></span>`}).join("")}</span>`:"";
+  const opts=Q.tone?`<div class="tones">${[1,2,3,4].map(n=>`<button type="button" class="tone" data-o="${n-1}"><svg viewBox="0 0 52 40" aria-hidden="true">${CONT[n-1]}</svg>${n}성</button>`).join("")}</div>`:`<div class="options ${Q.k==="blank"?"blankopts":""}">${Q.opts.map((o,i)=>`<button type="button" class="opt ${Q.ko?"ko-opt":""}" data-o="${i}">${o}</button>`).join("")}</div>`;
+  shell(`${head}<div class="timer"><i id="tb"></i></div><div class="card" id="qc">${ask}${toneAsk}</div>${opts}<div id="fbk"></div>`);
+  if(Q.k==="listen"){speak(zh(Q.it[0]));$("#rp").onclick=()=>speak(zh(Q.it[0]))}
+  const btns=[...document.querySelectorAll("[data-o]")];
+  const resolve=pickI=>{if(busy)return;busy=true;clearT();const ok=pickI===Q.ans;btns.forEach(b=>b.disabled=true);if(btns[Q.ans])btns[Q.ans].classList.add("ok");
+   if(ok){combo++;L.best=Math.max(L.best,combo);noteCombo(combo);const dmg=12+Math.min(combo-1,4)*3;hp=Math.max(0,hp-dmg);L.score+=dmg;beep("ok");
+    $("#hpb").style.width=hp/MAXHP*100+"%";const bf=$("#bf");bf.classList.remove("hit");void bf.offsetWidth;bf.classList.add("hit");const d=document.createElement("span");d.className="dmg";d.textContent="-"+dmg;bf.appendChild(d);
+    $("#fbk").innerHTML=`<div class="fb y">${combo>2?combo+"콤보! ":""}${dmg} 데미지!</div>`;speak(zh(Q.it[0]))}
+   else{combo=0;hearts--;L.miss++;beep("no");S.wrong[Q.it[0]]=Q.it[1];save();if(pickI>=0&&btns[pickI])btns[pickI].classList.add("no");document.body.classList.add("ouch");setTimeout(()=>document.body.classList.remove("ouch"),350);
+    $("#fbk").innerHTML=`<div class="fb n">${pickI<0?"시간이 끝났어요! ":""}하트를 잃었어요. 정답: ${say(Q.it[0])}<span style="font-weight:400"> ${Q.it[1]}</span></div>`}
+   refreshScore();setTimeout(()=>{if(!$("#qc"))return;if(hp<=0)win();else if(hearts<=0)lose();else draw()},ok?900:2000)};
+  btns.forEach(b=>b.onclick=()=>resolve(+b.dataset.o));
+  timer(QSEC,$("#tb"),()=>resolve(-1))};
+ function win(){L.score+=hearts*20;$("#stage").scrollTop=0;beep("win");finishLesson(`보스 대결 승리! 남은 하트 ${hearts}개 보너스 +${hearts*20}점`)}
+ function lose(){shell(`<div class="result" style="padding-top:20px"><div class="bossface big"><span lang="zh-CN">${U.seal[0]}</span></div><h2>아쉬워요! 하트를 모두 잃었어요</h2><p>보스 체력이 ${hp} 남았어요. 틀린 문장은 오답노트에 모였어요.</p><div class="row" style="justify-content:center"><button type="button" class="btn jade" id="re">보스에 다시 도전</button><button type="button" class="btn line" id="gv">여기서 끝내기</button></div></div>`);
+  $("#re").onclick=()=>stepBoss();$("#gv").onclick=()=>finishLesson("보스 대결은 다음에 다시 도전해 봐요")}
+ draw()}
+
+function finishLesson(msg){L.step=5;const U=UNITS[L.u];const stars=L.miss<=2?3:L.miss<=6?2:1;const prev=S.stars[L.u]||0;const bonus=stars*20;const total=L.score+bonus;S.stars[L.u]=Math.max(prev,stars);addXP(total);beep("win");
+ const pos=CT.order.indexOf(L.u);const nx=pos>=0&&pos<CT.order.length-1?CT.order[pos+1]:null;
+ $("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><div class="stamp"><span>${U.seal[1]}</span><b lang="zh-CN">${U.seal[0]}</b></div><h2>${U.cko}역 도착!</h2>${msg?`<p class="fb y">${msg}</p>`:""}<div class="bigstars" aria-label="별 ${stars}개">${starHtml(stars)}</div><p><strong>${total} XP</strong> 획득 · 실수 ${L.miss}번 · 최고 ${L.best}콤보</p>${stars<3?`<p class="muted">실수를 2번 이하로 줄이면 별 3개를 받아요.</p>`:""}<div class="row" style="justify-content:center">${nx!==null?`<button type="button" class="btn jade" id="nx">${UNITS[nx].cko}역으로 출발</button>`:`<button type="button" class="btn jade" id="pp">여권 보기</button>`}<button type="button" class="btn line" id="rt">다시 도전</button><button type="button" class="btn line" id="hm">노선도로</button></div></div></div>`;
+ $("#stage").scrollTop=0;
+ if(nx!==null)$("#nx").onclick=()=>startLesson(nx);else $("#pp").onclick=()=>{closeStage();go("passport")};
+ $("#rt").onclick=()=>startLesson(L.u);$("#hm").onclick=()=>{closeStage();go("home")}}
+
+/* ===== 성조 번개 ===== */
+const CONT=['<polyline points="6,8 46,8"/>','<polyline points="6,32 46,8"/>','<polyline points="6,18 24,34 46,8"/>','<polyline points="6,6 46,34"/>'];
+function arcadeHud(name,id){return `<div class="hud"><div class="row"><button type="button" class="btn line" style="min-height:40px;padding:6px 12px" id="exit">나가기</button><strong>${name}</strong><span class="score"><span id="tl"></span>초</span></div><div class="timer" style="margin-top:8px"><i id="tb"></i></div></div>`}
+function arcadeEnd(name,lines,again){clearT();S.daily.arcade++;$("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><h2>${name} 끝!</h2>${lines}<div class="row" style="justify-content:center"><button type="button" class="btn jade" id="ag">다시 도전</button><button type="button" class="btn line" id="bk">돌아가기</button></div></div></div>`;$("#ag").onclick=again;$("#bk").onclick=closeStage;beep("win")}
+function startTone(){openStage();let audio=canSpeak();
+ $("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><div class="glyph" lang="zh-CN" style="font:900 60px/1 var(--zh);color:var(--seal)">声</div><h2>성조 번개</h2><p>45초 안에 최대한 많이 맞혀요.<br>1성은 높고 평평하게, 2성은 올리고, 3성은 내렸다 올리고, 4성은 뚝 떨어져요.</p>${audio?"":`<p class="tip">이 기기에는 중국어 음성이 없어요. 소리 대신 병음의 성조 부호를 보고 고르는 방식으로 진행해요.</p>`}<div class="row" style="justify-content:center"><button type="button" class="btn jade" id="st">시작</button><button type="button" class="btn line" id="bk">돌아가기</button></div></div></div>`;
+ $("#bk").onclick=closeStage;$("#st").onclick=()=>{let score=0,right=0,total=0,combo=0,cur,tone,busy=false,over=false;
+  $("#stage").innerHTML=`<div class="wrap">${arcadeHud("성조 번개")}<div class="playbox"><div class="card"><div class="syl" id="sy"></div><div id="an" style="min-height:62px;font-size:26px"></div>${audio?`<button type="button" class="btn" id="rp">${SPK}다시 듣기</button>`:""}</div><div class="tones">${[1,2,3,4].map(n=>`<button type="button" class="tone" data-t="${n-1}"><svg viewBox="0 0 52 40" aria-hidden="true">${CONT[n-1]}</svg>${n}성</button>`).join("")}</div><p class="muted" style="text-align:center"><span id="ct">0</span>개 정답 · <span id="cc">0</span>콤보 · PC에서는 숫자키 1~4</p></div></div>`;
+  $("#exit").onclick=()=>{document.onkeydown=null;exitAsk()};
+  const tb=[...document.querySelectorAll(".tone")];
+  const q=()=>{busy=false;const row=pick(TONES);tone=Math.floor(Math.random()*4);cur=row[tone];tb.forEach(b=>b.className="tone");$("#an").innerHTML="";$("#sy").textContent=audio?typed(cur[1]):cur[1];if(audio)speak(cur[0],.8)};
+  const ans=t=>{if(busy||over)return;busy=true;total++;const ok=t===tone;tb[tone].classList.add("ok");if(ok){right++;combo++;noteCombo(combo);score+=10+Math.min(combo,5)*2;beep("ok")}else{combo=0;tb[t].classList.add("no");beep("no")}
+   $("#ct").textContent=right;$("#cc").textContent=combo;$("#an").innerHTML=`${say(`${cur[0]}:${cur[1]}`)} <span style="font-size:16px">${cur[2]}</span>`;setTimeout(()=>{if(!over&&$("#an"))q()},ok?700:1300)};
+  tb.forEach((b,i)=>b.onclick=()=>ans(i));if($("#rp"))$("#rp").onclick=()=>speak(cur[0],.8);
+  document.onkeydown=e=>{if("1234".includes(e.key)&&e.key)ans(+e.key-1)};q();
+  timer(45,$("#tb"),()=>{over=true;document.onkeydown=null;const nb=right>S.toneBest;S.toneBest=Math.max(S.toneBest,right);addXP(score);arcadeEnd("성조 번개",`<p class="ask">${right}개 정답 / ${total}문제</p><p>${score} XP 획득${nb?" · 최고 기록 경신!":` · 최고 기록 ${S.toneBest}개`}</p>`,startTone);addXP(0)},s=>{const e=$("#tl");if(e)e.textContent=Math.max(0,s)})}}
+
+/* ===== 병음 타자 ===== */
+function startType(){openStage();const pool=routeAll().filter(unlocked).flatMap(i=>UNITS[i].ph);
+ $("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><div style="font:900 60px/1 var(--zh);color:var(--seal)" lang="zh-CN">打</div><h2>병음 타자</h2><p>중국 사람들이 휴대폰에 글자를 입력하는 방식 그대로 연습해요.<br>성조 부호와 띄어쓰기 없이 알파벳만 입력하면 간체자로 바뀌어요.<br>ü는 v로 입력해요.</p><p class="muted">전체 표현 ${pool.length}개 중에서 나와요.</p><div class="row" style="justify-content:center"><button type="button" class="btn jade" id="st">시작</button><button type="button" class="btn line" id="bk">돌아가기</button></div></div></div>`;
+ $("#bk").onclick=closeStage;$("#st").onclick=()=>{let score=0,right=0,combo=0,order=shuffle(pool),idx=0,cur,target;
+  $("#stage").innerHTML=`<div class="wrap">${arcadeHud("병음 타자")}<div class="playbox"><div class="card"><p class="ko" id="tk"></p><div id="ts" style="font-size:30px"></div><div class="letters" id="lt"></div></div><input class="field" id="ip" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="병음 입력" placeholder="병음을 알파벳으로 입력"><div class="row" style="justify-content:space-between"><button type="button" class="btn line" id="sk">건너뛰기</button><span class="muted"><span id="ct">0</span>문장 · <span id="cc">0</span>콤보</span></div><div id="fbk" style="min-height:64px"></div></div></div>`;
+  $("#exit").onclick=exitAsk;const ip=$("#ip");
+  const q=()=>{cur=order[idx++%order.length];target=typed(py(cur[0]));$("#tk").textContent=cur[1];$("#ts").innerHTML=say(cur[0]);ip.value="";paint("");ip.focus()};
+  const paint=v=>{let n=0;while(n<v.length&&v[n]===target[n])n++;$("#lt").innerHTML=`<em>${target.slice(0,n)}</em>${target.slice(n)}`;ip.style.borderColor=n<v.length?"var(--bad)":"var(--ink)"};
+  ip.oninput=()=>{const v=typed(ip.value);paint(v);if(v===target){right++;combo++;noteCombo(combo);score+=target.length+Math.min(combo,5)*2;beep("ok");speak(zh(cur[0]));$("#ct").textContent=right;$("#cc").textContent=combo;$("#fbk").innerHTML=`<div class="fb y">입력 완료: <span lang="zh-CN">${zh(cur[0])}</span></div>`;q()}};
+  $("#sk").onclick=()=>{combo=0;$("#cc").textContent=0;S.wrong[cur[0]]=cur[1];save();beep("no");$("#fbk").innerHTML="";q()};q();
+  timer(60,$("#tb"),()=>{const nb=right>S.typeBest;S.typeBest=Math.max(S.typeBest,right);addXP(score);arcadeEnd("병음 타자",`<p class="ask">${right}문장 입력</p><p>${score} XP 획득${nb?" · 최고 기록 경신!":` · 최고 기록 ${S.typeBest}문장`}</p>`,startType);addXP(0)},s=>{const e=$("#tl");if(e)e.textContent=Math.max(0,s)})}}
+
+/* ===== 단원 도전 ===== */
+const DUEL_SEC=90;
+const today4=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")};
+const unitName=id=>UNITS[id]?(UNITS[id].ck||UNITS[id].t):"삭제된 단원";
+const unitOpts=sel=>routeAll().map(id=>`<option value="${id}" ${id===sel?"selected":""}>${unitName(id)} (${UNITS[id].cko}역)</option>`).join("");
+function vDuel(){const bests=Object.entries(S.duel).filter(([u])=>UNITS[+u]);const sum=bests.reduce((a,[,v])=>a+v.score,0);const sel=routeAll().includes(S.duelUnit)?S.duelUnit:routeAll()[0];
+ $("#view").innerHTML=`<section class="section"><h2>단원 도전</h2><p style="margin:6px 0 14px">단원을 고르고 ${DUEL_SEC}초 동안 최대한 많이 맞혀요. 점수는 내 화면에만 보여요.</p>
+ <div class="split"><div class="panel" style="display:grid;gap:10px"><label for="du" style="font-weight:700">도전할 단원</label><select class="field" id="du">${unitOpts(sel)}</select><button type="button" class="btn jade" id="dGo">도전 시작</button></div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>내 최고 기록</h3><strong>합계 ${sum}점</strong></div>${bests.length?`<div class="options">${bests.map(([u,v])=>`<div class="mission"><span>${unitName(+u)}</span><strong>${v.score}점</strong></div>`).join("")}</div>`:`<p class="muted">아직 기록이 없어요. 단원을 골라 도전해 보세요.</p>`}</div></div></section>`;
+ $("#dGo").onclick=()=>{S.duelUnit=+$("#du").value;save();startDuel(S.duelUnit)}}
+function startDuel(id){openStage();const U=UNITS[id];const seen=new Set();const pool=[...U.ph,...U.build].filter(p=>{const z=zh(p[0]);if(seen.has(z))return false;seen.add(z);return true});
+ const types=canSpeak()?["ko","zh","listen"]:["ko","zh"];
+ let score=0,right=0,total=0,combo=0,best=0,over=false,busy=false,order=[],cur,kind,opts;
+ $("#stage").innerHTML=`<div class="wrap">${arcadeHud("단원 도전: "+unitName(id))}<div class="playbox"><div class="row" style="justify-content:space-between"><strong style="font-size:22px"><span id="sc">0</span>점</strong><span class="combo" id="cc"></span></div><div class="card" id="qc"></div><div class="options" id="ops"></div></div></div>`;
+ $("#exit").onclick=exitAsk;
+ const q=()=>{busy=false;if(!order.length)order=shuffle(pool).filter(p=>!cur||p!==cur);cur=order.pop();kind=pick(types);
+  const others=shuffle(pool.filter(p=>p!==cur&&p[1]!==cur[1])).slice(0,3);opts=shuffle([cur,...others]);
+  $("#qc").innerHTML=kind==="ko"?`<p class="muted">이 뜻의 중국어를 고르세요</p><p class="ko">${cur[1]}</p>`:kind==="zh"?`<p class="muted">이 문장의 뜻을 고르세요</p><div style="font-size:30px">${say(cur[0])}</div>`:`<p class="muted">들리는 문장을 고르세요</p><button type="button" class="btn" id="rp">${SPK}다시 듣기</button>`;
+  $("#ops").innerHTML=opts.map((p,i)=>`<button type="button" class="opt ${kind==="zh"?"ko-opt":""}" data-o="${i}">${kind==="zh"?p[1]:say(p[0])}</button>`).join("");
+  if(kind==="listen"){speak(zh(cur[0]));$("#rp").onclick=()=>speak(zh(cur[0]))}
+  document.querySelectorAll("#ops [data-o]").forEach(b=>b.onclick=()=>{if(busy||over)return;busy=true;total++;const ok=opts[+b.dataset.o]===cur;if(ok){right++;combo++;best=Math.max(best,combo);noteCombo(combo);score+=10+Math.min(combo,5)*2;b.classList.add("ok");beep("ok")}else{combo=0;b.classList.add("no");document.querySelectorAll("#ops [data-o]")[opts.indexOf(cur)].classList.add("ok");S.wrong[cur[0]]=cur[1];beep("no")}
+   $("#sc").textContent=score;$("#cc").textContent=combo>1?combo+"콤보":"";setTimeout(()=>{if(!over&&$("#ops"))q()},ok?320:1000)})};
+ q();
+ timer(DUEL_SEC,$("#tb"),()=>{over=true;const d=today4();const v=S.duel[id]||{score:0,date:d,tries:0};const tries=v.date===d?v.tries+1:1;const nb=score>v.score;S.duel[id]={score:Math.max(score,v.score),date:d,tries};S.daily.arcade++;addXP(score);addXP(0);
+  const now=new Date();const stamp=`${now.getMonth()+1}월 ${now.getDate()}일 ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  $("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><h2>${unitName(id)}</h2><div style="font:400 72px/1 var(--display);color:var(--seal)">${score}점</div><p>${right}개 정답 / ${total}문제 · 최고 ${best}콤보</p><p style="font-weight:700">${stamp} · 오늘 ${tries}번째 도전</p>${nb?`<p class="fb y">이 단원 최고 기록이에요!</p>`:`<p class="muted">이 단원 최고 기록 ${v.score}점</p>`}<div class="row" style="justify-content:center"><button type="button" class="btn jade" id="ag">다시 도전</button><button type="button" class="btn line" id="bk">돌아가기</button></div></div></div>`;
+  $("#ag").onclick=()=>startDuel(id);$("#bk").onclick=closeStage;beep("win");$("#stage").scrollTop=0},s=>{const e=$("#tl");if(e)e.textContent=Math.max(0,s)})}
+
+/* ===== 시상 도우미(교사) ===== */
+let awardN=300;
+function drawAward(){$("#stage").innerHTML=`<div class="wrap">${teacherBar("시상 도우미","교사 모드로")}<div class="playbox" style="text-align:center"><p class="muted">높은 점수부터 불러 주세요. 이 점수 이상인 학생만 손을 들고, 세 명 이하가 될 때까지 내려요.</p><div style="font:400 clamp(72px,20vw,140px)/1 var(--display);color:var(--seal)">${awardN}점</div><p class="ask">이상인 학생, 손 들어 주세요</p><div class="rate" style="grid-template-columns:repeat(4,1fr)"><button type="button" class="btn" data-a="-50">-50</button><button type="button" class="btn" data-a="-10">-10</button><button type="button" class="btn line" data-a="10">+10</button><button type="button" class="btn line" data-a="50">+50</button></div><p class="muted">손 든 학생의 화면에서 점수, 시각, 도전 횟수를 확인할 수 있어요. 이름과 점수는 어디에도 저장되지 않아요.</p></div></div>`;
+ $("#tback").onclick=teacherHome;document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{awardN=Math.max(0,awardN+ +b.dataset.a);drawAward()})}
+
+/* ===== 교사 모드 ===== */
+const attr=v=>String(v==null?"":v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const clean=o=>typeof o==="string"?o.replace(/[<>"]/g,""):Array.isArray(o)?o.map(clean):o&&typeof o==="object"?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,clean(v)])):o;
+const VOW={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};
+function markSyl(syl,tone){let w=syl.replace(/v/g,"ü").replace(/V/g,"Ü");const n=+tone;if(n<1||n>4)return w;const low=w.toLowerCase();let i=low.search(/[ae]/);if(i<0&&low.includes("ou"))i=low.indexOf("o");if(i<0){for(let k=low.length-1;k>=0;k--)if("iouü".includes(low[k])){i=k;break}}if(i<0)return w;const m=VOW[low[i]][n-1];return w.slice(0,i)+(w[i]===low[i]?m:m.toUpperCase())+w.slice(i+1)}
+const toneDigits=s=>s.replace(/([a-züvA-ZÜV]+)([1-5])/g,(m,a,d)=>markSyl(a,d));
+const zhField=t=>toks(t).map(x=>pair(x)[0]).join(" / ");
+const pyField=t=>toks(t).map(x=>pair(x)[1]).join(" / ");
+const fwP=s=>s.replace(/\s/g,"").replace(/,/g,"，").replace(/!/g,"！").replace(/\?/g,"？");
+function joinTokens(z,p){const zs=z.split("/").map(x=>fwP(x)).filter(Boolean),ps=toneDigits(p).split("/").map(x=>x.trim().replace(/\s+/g," ")).filter(Boolean);if(!zs.length||zs.length!==ps.length||[...zs,...ps].some(x=>x.includes(":")))return null;return zs.map((x,i)=>x+":"+ps[i]).join(" ")}
+const teacherBar=(t,back)=>`<div class="hud"><div class="row"><button type="button" class="btn line" style="min-height:40px;padding:6px 12px" id="tback">${back}</button><strong>${t}</strong><span></span></div></div>`;
+function teacherGate(){openStage();$("#stage").innerHTML=`<div class="wrap">${teacherBar("교사 모드","돌아가기")}<form class="playbox" id="pf" autocomplete="off"><label for="pw" style="font-weight:700">비밀번호를 입력하세요</label><input class="field" type="password" id="pw" autocomplete="off"><div id="perr"></div><button type="submit" class="btn jade">들어가기</button></form></div>`;
+ $("#tback").onclick=closeStage;$("#pw").focus();
+ $("#pf").onsubmit=e=>{e.preventDefault();if(pwHash($("#pw").value)===CT.pw)teacherHome();else{$("#perr").innerHTML=`<div class="fb n">비밀번호가 맞지 않아요. 다시 입력하세요.</div>`;$("#pw").value="";$("#pw").focus()}}}
+function teacherHome(){const def=CT.pw===DEFAULT_PW;
+ $("#stage").innerHTML=`<div class="wrap">${teacherBar("교사 모드","나가기")}<div class="playbox">
+ ${def?`<p class="tip">처음 비밀번호를 쓰고 있어요. 학생에게 공유하기 전에 아래에서 바꿔 주세요.</p>`:""}
+ <button type="button" class="btn jade" id="brd">시상 도우미 열기</button>
+ <div class="panel"><h3 style="margin-bottom:8px">학생에게 보이는 교재 이름</h3><div class="row" style="flex-wrap:nowrap"><input class="field" id="book" value="${attr(CT.book)}" aria-label="교재 이름"><button type="button" class="btn jade" id="bookS">저장</button></div></div>
+ <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>단원 내용 고치기</h3><button type="button" class="btn line" id="ord">순서·교과서 설정</button></div>
+  <div class="options">${routeAll().concat(CT.hidden).map(id=>`<div class="pitem" style="font-size:16px;background:var(--paper)"><div><strong>${UNITS[id].cko}</strong> ${UNITS[id].ck||UNITS[id].t}${CT.hidden.includes(id)?' <span class="muted">(숨김)</span>':""}</div><button type="button" class="btn line" style="min-height:36px;padding:4px 14px;font-size:14px" data-ed="${id}">고치기</button></div>`).join("")}</div>
+  <button type="button" class="btn line" id="addU" style="margin-top:10px">새 단원 추가</button></div>
+ ${IN_CLAUDE?`<div class="panel"><h3 style="margin-bottom:6px">학생에게 배포</h3><p class="muted" style="margin-bottom:10px">저장한 내용은 먼저 이 브라우저에만 적용돼요. 배포를 누르면 페이지가 새 버전으로 바뀌어 모든 학생에게 보여요. 페이지 소유자 계정으로 열었을 때만 작동해요.</p><div class="row"><button type="button" class="btn jade" id="dep">모든 학생에게 배포</button></div><div id="depMsg" style="margin-top:8px"></div></div>`:`<div class="panel"><h3 style="margin-bottom:6px">학생 앱에 반영하기</h3><p class="muted" style="margin-bottom:10px">저장한 내용은 먼저 이 기기에만 적용돼요. 아래 버튼으로 index.html을 내려받아 앱을 올려 둔 곳(깃허브)에 덮어 올리면, 학생 앱이 다음에 열릴 때 바뀌어요.</p><div class="row"><button type="button" class="btn jade" id="dl">수정한 index.html 내려받기</button></div></div>`}
+ <div class="panel"><h3 style="margin-bottom:8px">비밀번호 바꾸기</h3><form class="row" id="cpw" style="flex-wrap:nowrap" autocomplete="off"><input class="field" type="password" id="npw" placeholder="새 비밀번호(4자 이상)" aria-label="새 비밀번호" autocomplete="new-password"><button type="submit" class="btn line">변경</button></form></div>
+ <div class="panel"><h3 style="margin-bottom:8px">백업과 기타</h3><div class="row"><button type="button" class="btn line" id="cpy">내용 코드 복사</button><button type="button" class="btn line" id="imp">코드 붙여넣기</button><button type="button" class="btn line" id="rst">기본 내용으로 되돌리기</button></div><textarea class="field" id="code" rows="4" hidden aria-label="내용 코드" style="margin-top:10px"></textarea><button type="button" class="btn jade" id="impGo" hidden style="margin-top:8px">이 코드 적용</button></div>
+ </div></div>`;
+ $("#tback").onclick=closeStage;
+ $("#bookS").onclick=()=>{CT.book=clean($("#book").value.trim())||CT.book;saveContent();toast("교재 이름을 저장했어요")};
+ $("#ord").onclick=drawOrder;$("#brd").onclick=drawAward;
+ document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>drawEdit(+b.dataset.ed));
+ $("#addU").onclick=()=>{const c=JSON.parse(JSON.stringify(UNITS[0]));Object.assign(c,{city:"新站",cpy:"Xīn zhàn",cko:"새 역",t:"새 단원",ck:"",tip:""});CT.units.push(c);const id=CT.units.length-1;CT.order.push(id);saveContent();drawEdit(id);toast("인천역 내용을 복사해 새 단원을 만들었어요. 표현을 바꿔 주세요")};
+ $("#cpw").onsubmit=e=>{e.preventDefault();const v=$("#npw").value;if(v.length<4){toast("비밀번호를 4자 이상 입력하세요");return}CT.pw=pwHash(v);saveContent();$("#npw").value="";toast("비밀번호를 바꿨어요. 배포해야 다른 기기에도 적용돼요");teacherHome()};
+ if($("#dl"))$("#dl").onclick=()=>{const b=new Blob([buildDoc()],{type:"text/html"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="index.html";document.body.appendChild(a);a.click();a.remove();toast("index.html을 내려받았어요. 깃허브에 덮어 올려 주세요")};
+ if($("#dep"))$("#dep").onclick=()=>ask("저장한 내용과 비밀번호를 학생 화면에 배포할까요? 열려 있는 화면은 새로 고쳐져요.","배포하기",deploy);
+ $("#cpy").onclick=async()=>{const t=JSON.stringify(CT);const a=$("#code");a.hidden=false;a.value=t;$("#impGo").hidden=true;try{await navigator.clipboard.writeText(t);toast("내용 코드를 복사했어요")}catch(e){a.select();toast("상자의 코드를 직접 복사하세요")}};
+ $("#imp").onclick=()=>{const a=$("#code");a.hidden=false;a.value="";$("#impGo").hidden=false;a.focus()};
+ $("#impGo").onclick=()=>{try{const c=clean(JSON.parse($("#code").value));if(!validContent(c))throw 0;c.hidden=c.hidden||[];CT=c;UNITS=CT.units;saveContent();toast("코드를 적용했어요");teacherHome()}catch(e){toast("코드 형식이 맞지 않아요. 복사한 코드 전체를 붙여 넣으세요")}};
+ $("#rst").onclick=()=>ask("고친 내용을 모두 지우고 기본 내용으로 되돌릴까요? 비밀번호도 처음 값으로 돌아가요.","되돌리기",()=>{CT=defaultContent();UNITS=CT.units;CT.rev=Date.now();try{localStorage.setItem(CKEY,JSON.stringify(CT))}catch(e){}teacherHome();toast("기본 내용으로 되돌렸어요")})}
+function buildDoc(){CT.rev=Date.now();const data=JSON.stringify(CT).replace(/</g,"\\u003c");const sc="script";
+ const fonts=document.querySelector('link[href*="fonts.googleapis.com/css2"]').href;
+ return `<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#0B7A64">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-180.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="나도 한마디">\n<title>중국어 나도 한마디</title>\n<link href="${fonts}" rel="stylesheet">\n<style id="appstyle">${document.getElementById("appstyle").textContent}</style>\n</head>\n<body>\n<div class="wrap"><header><div class="logo">나도 한마디</div><div class="pill" id="streak" title="연속 학습 일수"></div><div class="lv" id="level"></div><button class="ico sm" id="soundBtn" type="button" aria-label="효과음 켜기 또는 끄기"></button></header><main id="view"></main></div>\n<nav id="nav" aria-label="주요 메뉴"></nav>\n<div id="stage" hidden></div>\n<div id="toast" hidden></div>\n<div id="dialog" hidden></div>\n<${sc} type="application/json" id="tc">${data}</${sc}>\n<${sc} id="app">${document.getElementById("app").textContent}</${sc}>\n</body>\n</html>\n`}
+async function deploy(){const m=$("#depMsg");m.innerHTML=`<div class="fb y">배포하는 중이에요.</div>`;const fail=t=>{const e=$("#depMsg");if(e)e.innerHTML=`<div class="fb n">${t}</div>`};
+ let a=null;try{a=window.claude&&window.claude.use?await window.claude.use("artifact"):null}catch(e){}
+ if(!a){fail("이 화면에서는 배포할 수 없어요. claude.ai에서 페이지 소유자 계정으로 열어 주세요.");return}
+ try{await a.publish(buildDoc())}catch(e){const c=String(e&&(e.code||e.message)||e);fail(/conflict/.test(c)?"다른 화면에서 먼저 배포했어요. 새로 고친 뒤 다시 시도하세요.":/not_granted|not_writer/.test(c)?"이 계정에는 배포 권한이 없어요. 페이지 소유자 계정으로 열어 주세요.":"배포하지 못했어요. 잠시 뒤 다시 시도하세요.")}}
+function drawOrder(){const ex=extras();
+ $("#stage").innerHTML=`<div class="wrap">${teacherBar("순서·교과서 설정","교사 모드로")}<div class="playbox"><p>기본 순서를 고르거나, 위아래 버튼으로 차례에 맞게 정하세요. 빠진 역은 보너스 노선에 남고, 숨긴 역은 학생에게 보이지 않아요. 학생의 별과 도장은 그대로 남아요.</p><div class="row">${Object.entries(PRESETS).map(([k,p])=>`<button type="button" class="btn ${CT.preset===k?"jade":"line"}" data-p="${k}">${p.name}</button>`).join("")}</div>
+ <h3>본 노선</h3><div class="options">${CT.order.map((id,p)=>`<div class="pitem" style="font-size:16px"><div><strong>${p+1}. ${UNITS[id].cko}</strong> <span class="muted">${UNITS[id].ck||UNITS[id].t}</span></div><div class="row" style="flex-wrap:nowrap"><button type="button" class="ico sm" data-up="${p}" aria-label="${UNITS[id].cko} 위로" ${p?"":"disabled"}>↑</button><button type="button" class="ico sm" data-dn="${p}" aria-label="${UNITS[id].cko} 아래로" ${p<CT.order.length-1?"":"disabled"}>↓</button><button type="button" class="btn line" style="min-height:36px;padding:4px 10px;font-size:14px" data-out="${id}" ${CT.order.length>1?"":"disabled"}>빼기</button></div></div>`).join("")}</div>
+ ${ex.length?`<h3>보너스 노선</h3><div class="options">${ex.map(id=>`<div class="pitem" style="font-size:16px"><div><strong>${UNITS[id].cko}</strong> <span class="muted">${UNITS[id].t}</span></div><div class="row" style="flex-wrap:nowrap"><button type="button" class="btn jade" style="min-height:36px;padding:4px 12px;font-size:14px" data-in="${id}">넣기</button><button type="button" class="btn line" style="min-height:36px;padding:4px 10px;font-size:14px" data-hide="${id}">숨기기</button></div></div>`).join("")}</div>`:""}
+ ${CT.hidden.length?`<h3>숨긴 역</h3><div class="options">${CT.hidden.map(id=>`<div class="pitem" style="font-size:16px"><div><strong>${UNITS[id].cko}</strong> <span class="muted">${UNITS[id].t}</span></div><button type="button" class="btn line" style="min-height:36px;padding:4px 12px;font-size:14px" data-show="${id}">다시 보이기</button></div>`).join("")}</div>`:""}</div></div>`;
+ const done=()=>{CT.preset="custom";if(PRESETS.topic.name===CT.book||Object.values(PRESETS).some(p=>p.name===CT.book))CT.book="직접 정한 순서";saveContent();drawOrder()};
+ $("#tback").onclick=teacherHome;
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const k=b.dataset.p;CT.preset=k;CT.book=PRESETS[k].name;CT.order=[...PRESETS[k].order];CT.hidden=CT.hidden.filter(x=>!CT.order.includes(x));CT.units.forEach((u,i)=>{if(i<CK22.length)u.ck=k==="cj22"?CK22[i]:""});saveContent();drawOrder();toast(PRESETS[k].name+" 순서로 바꿨어요")});
+ document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const p=+b.dataset.up;[CT.order[p-1],CT.order[p]]=[CT.order[p],CT.order[p-1]];done()});
+ document.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>{const p=+b.dataset.dn;[CT.order[p+1],CT.order[p]]=[CT.order[p],CT.order[p+1]];done()});
+ document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{CT.order=CT.order.filter(x=>x!==+b.dataset.out);done()});
+ document.querySelectorAll("[data-in]").forEach(b=>b.onclick=()=>{CT.order.push(+b.dataset.in);done()});
+ document.querySelectorAll("[data-hide]").forEach(b=>b.onclick=()=>{CT.hidden.push(+b.dataset.hide);done()});
+ document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{CT.hidden=CT.hidden.filter(x=>x!==+b.dataset.show);done()})}
+function drawEdit(id){let D=JSON.parse(JSON.stringify(UNITS[id]));
+ const input=(k,v,ph,lab)=>`<input class="field" style="padding:9px 10px;font-size:15px" data-k="${k}" value="${attr(v)}" placeholder="${ph||""}" aria-label="${lab||ph||k}">`;
+ const render=(errs)=>{const optSel=(ti,oi,val)=>`<select class="field" style="padding:9px;font-size:15px" data-k="t${ti}o${oi}" aria-label="대화 ${ti+1} 보기 ${oi+1}">${D.ph.map((p,n)=>`<option value="${n}" ${n===val?"selected":""}>${n+1}. ${attr(zh(p[0]))} (${attr(p[1])})</option>`).join("")}</select>`;
+  $("#stage").innerHTML=`<div class="wrap">${teacherBar(attr(D.cko)+" 고치기","취소")}<div class="playbox">
+  <p class="tip">낱말 사이는 / 로 나눠요. 간체자와 병음의 / 개수를 맞추세요. 예: 你 / 好! 와 Nǐ / hǎo! 병음은 ni3 처럼 숫자로 입력해도 성조 부호로 바뀌어요.</p>
+  ${errs&&errs.length?`<div class="fb n">${errs.join("<br>")}</div>`:""}
+  <h3>단원 정보</h3><div class="mgrid">${input("ck",D.ck,"교과서 단원명 예: 1과 안녕!","교과서 단원명")}${input("t",D.t,"주제","주제")}${input("cko",D.cko,"역 이름(한글)","역 이름")}${input("city",D.city,"역 이름(간체자)","역 간체자")}${input("cpy",D.cpy,"역 병음","역 병음")}${input("seal0",D.seal[0],"도장 글자","도장 글자")}${input("seal1",D.seal[1],"도장 글자 병음","도장 글자 병음")}${input("npc",D.npc,"대화 상대","대화 상대")}</div>${input("tip",D.tip,"학습 팁","학습 팁")}
+  <h3>표현 (5개 이상)</h3>${D.ph.map((p,i)=>`<div class="panel" style="padding:10px;display:grid;gap:6px"><div class="row" style="justify-content:space-between"><strong>${i+1}</strong><button type="button" class="btn line" style="min-height:32px;padding:2px 10px;font-size:13px" data-del="${i}">삭제</button></div>${input("pz"+i,zhField(p[0]),"간체자","간체자")}${input("pp"+i,pyField(p[0]),"병음","병음")}${input("pk"+i,p[1],"뜻","뜻")}</div>`).join("")}<button type="button" class="btn line" id="addP">표현 추가</button>
+  <h3>문장 조립</h3>${D.build.map((p,i)=>`<div class="panel" style="padding:10px;display:grid;gap:6px"><strong>${i+1}</strong>${input("bz"+i,zhField(p[0]),"간체자","간체자")}${input("bp"+i,pyField(p[0]),"병음","병음")}${input("bk"+i,p[1],"뜻","뜻")}</div>`).join("")}
+  <h3>대화</h3>${D.talk.map((t,i)=>`<div class="panel" style="padding:10px;display:grid;gap:6px"><strong>대화 ${i+1}</strong>${input("nz"+i,zhField(t.n[0]),"상대의 말(간체자)","상대의 말")}${input("np"+i,pyField(t.n[0]),"상대의 말(병음)","상대의 말 병음")}${input("nk"+i,t.n[1],"상대의 말(뜻)","상대의 말 뜻")}${input("q"+i,t.q,"학생에게 줄 지시문","지시문")}<span class="muted">정답</span>${optSel(i,0,t.o[0])}<span class="muted">오답 2개</span>${optSel(i,1,t.o[1])}${optSel(i,2,t.o[2])}</div>`).join("")}
+  <button type="button" class="btn jade" id="saveU">저장</button></div></div>`;
+  $("#tback").onclick=teacherHome;
+  document.querySelectorAll('[data-k^="pp"],[data-k^="bp"],[data-k^="np"],[data-k="cpy"],[data-k="seal1"]').forEach(e=>e.onchange=()=>{e.value=toneDigits(e.value)});
+  $("#addP").onclick=()=>{collect();D.ph.push(["新:xīn","새 표현"]);render()};
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{collect();const i=+b.dataset.del;if(D.ph.length<=5){render(["표현은 5개 이상 있어야 해요."]);return}if(D.talk.some(t=>t.o.includes(i))){render([`${i+1}번 표현은 대화 보기에 쓰이고 있어요. 대화 보기를 먼저 바꾸세요.`]);return}D.ph.splice(i,1);D.talk.forEach(t=>t.o=t.o.map(x=>x>i?x-1:x));render()});
+  $("#saveU").onclick=()=>{const raw=collect();const er=[];
+   const mk=(arr,lab,zk,pk)=>arr.forEach((p,i)=>{const t=joinTokens(raw[zk+i],raw[pk+i]);if(!t)er.push(`${lab} ${i+1}: 간체자와 병음의 / 개수를 맞추세요.`);else p[0]=t});
+   mk(D.ph,"표현","pz","pp");mk(D.build,"문장 조립","bz","bp");D.talk.forEach((t,i)=>{const n=joinTokens(raw["nz"+i],raw["np"+i]);if(!n)er.push(`대화 ${i+1}: 상대의 말의 / 개수를 맞추세요.`);else t.n[0]=n;if(new Set(t.o).size<3)er.push(`대화 ${i+1}: 정답과 오답을 서로 다르게 고르세요.`)});
+   D.build.forEach((p,i)=>{if(p[0]&&toks(p[0]).length<2)er.push(`문장 조립 ${i+1}: 낱말을 2개 이상으로 나누세요.`)});
+   [...D.ph,...D.build].forEach(p=>{if(!p[1].trim())er.push("뜻이 비어 있는 표현이 있어요.")});
+   if(!D.cko.trim()||!D.city.trim()||!D.t.trim())er.push("역 이름과 주제를 입력하세요.");
+   if(er.length){render([...new Set(er)]);$("#stage").scrollTop=0;return}
+   CT.units[id]=clean(D);UNITS=CT.units;saveContent();teacherHome();toast("저장했어요. 배포하면 학생에게도 보여요")}};
+ function collect(){const raw={};document.querySelectorAll("#stage [data-k]").forEach(e=>raw[e.dataset.k]=e.value);
+  ["ck","t","cko","city","cpy","npc","tip"].forEach(k=>D[k]=k==="cpy"?toneDigits(raw[k]):raw[k]);D.seal=[raw.seal0,toneDigits(raw.seal1)];
+  D.ph.forEach((p,i)=>{const t=joinTokens(raw["pz"+i],raw["pp"+i]);if(t)p[0]=t;p[1]=raw["pk"+i]});
+  D.build.forEach((p,i)=>{const t=joinTokens(raw["bz"+i],raw["bp"+i]);if(t)p[0]=t;p[1]=raw["bk"+i]});
+  D.talk.forEach((t,i)=>{const n=joinTokens(raw["nz"+i],raw["np"+i]);if(n)t.n[0]=n;t.n[1]=raw["nk"+i];t.q=raw["q"+i];t.o=[0,1,2].map(o=>+raw[`t${i}o${o}`])});return raw}
+ render()}
+
+
+/* ===== 소리 구별 ===== */
+function startSound(){openStage();const can=canSpeak();
+ $("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><div style="font:900 60px/1 var(--zh);color:var(--seal)" lang="zh-CN">音</div><h2>소리 구별</h2><p>45초 동안 들리는 소리의 병음을 골라요.<br>혀를 말아 내는 소리(zh, ch, sh)와 그렇지 않은 소리를 구별해 보세요.</p>${can?"":`<p class="tip">이 기기에는 중국어 음성이 없어서 이 게임을 할 수 없어요. 크롬이나 사파리, 또는 다른 기기에서 열어 보세요.</p>`}<div class="row" style="justify-content:center"><button type="button" class="btn jade" id="st" ${can?"":"disabled"}>시작</button><button type="button" class="btn line" id="bk">돌아가기</button></div></div></div>`;
+ $("#bk").onclick=closeStage;$("#st").onclick=()=>{let score=0,right=0,total=0,combo=0,cur,pairNow,busy=false,over=false;
+  $("#stage").innerHTML=`<div class="wrap">${arcadeHud("소리 구별")}<div class="playbox"><div class="card"><button type="button" class="btn" id="rp">${SPK}다시 듣기</button><div id="an" style="min-height:62px;font-size:26px"></div></div><div class="mgrid" id="ops"></div><p class="muted" style="text-align:center"><span id="ct">0</span>개 정답 · <span id="cc">0</span>콤보</p></div></div>`;
+  $("#exit").onclick=exitAsk;$("#rp").onclick=()=>speak(cur[0],.8);
+  const q=()=>{busy=false;pairNow=shuffle(pick(SOUNDS));cur=pick(pairNow);$("#an").innerHTML="";$("#ops").innerHTML=pairNow.map((p,i)=>`<button type="button" class="opt" style="justify-content:center;font:700 34px/1.2 var(--py)" data-s="${i}">${p[1]}</button>`).join("");speak(cur[0],.8);
+   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{if(busy||over)return;busy=true;total++;const p=pairNow[+b.dataset.s];const ok=p===cur;if(ok){right++;combo++;noteCombo(combo);score+=10+Math.min(combo,5)*2;b.classList.add("ok");beep("ok")}else{combo=0;b.classList.add("no");beep("no")}
+    $("#ct").textContent=right;$("#cc").textContent=combo;$("#an").innerHTML=`${say(`${cur[0]}:${cur[1]}`)} <span style="font-size:16px">${cur[2]}</span>`;setTimeout(()=>{if(!over&&$("#an"))q()},ok?700:1400)})};
+  q();
+  timer(45,$("#tb"),()=>{over=true;const nb=right>S.soundBest;S.soundBest=Math.max(S.soundBest,right);addXP(score);arcadeEnd("소리 구별",`<p class="ask">${right}개 정답 / ${total}문제</p><p>${score} XP 획득${nb?" · 최고 기록 경신!":` · 최고 기록 ${S.soundBest}개`}</p>`,startSound);addXP(0)},s=>{const e=$("#tl");if(e)e.textContent=Math.max(0,s)})}}
+
+/* ===== 오답 복습 ===== */
+function startReview(){const items=shuffle(Object.entries(S.wrong)).slice(0,5);let i=0,fixed=0,score=0;openStage();
+ const draw=()=>{const[t,k]=items[i];const seen=new Set([zh(t)]);const others=shuffle(allPh()).filter(p=>{const z=zh(p[0]);if(seen.has(z))return false;seen.add(z);return true}).slice(0,3).map(p=>p[0]);const opts=shuffle([t,...others]);let tried=false;
+  $("#stage").innerHTML=`<div class="wrap"><div class="hud"><div class="row"><button type="button" class="btn line" style="min-height:40px;padding:6px 12px" id="exit">나가기</button><strong>오답 다시 풀기</strong><span class="score">${i+1} / ${items.length}</span></div></div><div class="playbox"><p class="ask">“${k}”를 중국어로 고르세요</p><div class="options">${opts.map((p,n)=>`<button type="button" class="opt" data-o="${n}">${say(p)}</button>`).join("")}</div><div id="fbk"></div></div></div>`;
+  $("#exit").onclick=closeStage;
+  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const p=opts[+b.dataset.o];if(p===t){b.classList.add("ok");speak(zh(t));beep("ok");document.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);if(!tried){delete S.wrong[t];S.fixed++;fixed++;score+=15;save()}$("#fbk").innerHTML=`<div class="fb y">${tried?"맞았어요. 한 번에 맞혀야 노트에서 지워져요.":"노트에서 지웠어요!"}</div><button type="button" class="btn jade" id="ad" style="margin-top:10px;width:100%">다음</button>`;$("#ad").onclick=()=>{i++;i<items.length?draw():end()};$("#ad").focus()}
+   else{tried=true;b.classList.add("no");b.disabled=true;beep("no");$("#fbk").innerHTML=`<div class="fb n">다시 골라 보세요. 뜻과 맞는 표현을 찾아요.</div>`}})};
+ const end=()=>{addXP(score);$("#stage").innerHTML=`<div class="wrap"><div class="playbox result"><h2>복습 끝!</h2><p class="ask">${fixed}개 해결</p><p>${score} XP 획득 · 남은 오답 ${Object.keys(S.wrong).length}개</p><button type="button" class="btn jade" id="bk">오답노트로</button></div></div>`;$("#bk").onclick=closeStage;beep("win")};
+ draw()}
+
+/* ===== 시작 ===== */
+function start(data){load(data&&data.S);touchDay();renderNav();renderTop();renderView();
+ $("#soundBtn").onclick=()=>{S.sfx=!S.sfx;save();renderTop();toast(S.sfx?"효과음을 켰어요":"효과음을 껐어요")};
+ setTimeout(()=>{initVoices();if(tab==="home"&&$("#stage").hidden)renderView()},1200)}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

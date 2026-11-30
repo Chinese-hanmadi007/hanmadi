@@ -1,0 +1,17 @@
+{
+  "name": "중국어 나도 한마디",
+  "short_name": "나도 한마디",
+  "description": "중학교 생활 중국어를 게임처럼 익히는 학습 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EDF5F1",
+  "theme_color": "#0B7A64",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
